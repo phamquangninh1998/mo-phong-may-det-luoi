@@ -29,7 +29,8 @@ body{display:flex;flex-direction:column;height:100dvh}
 #bar{display:flex;gap:2px;flex:1}
 .pb{border:0;border-radius:5px;min-height:30px;padding:2px 4px;font-size:11px;line-height:1.15;background:#ffffff26;color:#fff;text-align:left;overflow:hidden;white-space:nowrap}
 .pb.on{background:var(--acc)}
-#ctl{display:flex;gap:6px;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);overflow-x:auto}
+#ctl{display:flex;gap:6px;align-items:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line);flex-wrap:wrap}
+@media(max-width:960px){.lb{display:none}}
 button,select{font:inherit;font-weight:600;min-height:40px;min-width:40px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#13233a;color:var(--ink);cursor:pointer;flex:none}
 select{max-width:min(46vw,300px)}
 button.big{background:var(--acc);border-color:var(--acc);color:#fff;min-width:84px}
@@ -38,7 +39,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .sm{display:inline-flex;gap:4px;align-items:center;font-size:13px;color:#9fb6d3;flex:none}
 input[type=range]{width:80px;accent-color:var(--acc)}
 #knot button{min-height:30px;font-size:12px;padding:0 8px}
-@media(max-width:700px){.sm,.lb{display:none}button.big{min-width:64px}select{max-width:27vw}button,select{padding:0 8px}.pb span{display:none}.pb{text-align:center}#tip{display:none}#hud{right:10px}#info{top:auto;bottom:calc(10px + 5.2em);right:10px}.sm b{display:none}}
+#prog{position:relative;height:16px;background:#0b1626;border-top:1px solid var(--line);cursor:pointer;touch-action:none;flex:none}
+#progf{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#e0115f99,#e0115f)}
+#progt{position:absolute;right:6px;top:0;font-size:11px;line-height:16px;color:#cfe0f5}
+#setp{position:fixed;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9;width:min(330px,calc(100% - 16px));background:#0b1626f5;border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 8px 30px #000a;display:flex;flex-direction:column;gap:9px;font-size:14px}
+#setp[hidden]{display:none}
+#setp label{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#setp input[type=range]{flex:1;width:auto}#setp span{min-width:46px;text-align:right;color:#ffd1e1}
+#setp .ck{justify-content:flex-start}#setp .ck input{width:22px;height:22px;accent-color:var(--acc)}
+#setp .kb{margin:0;font-size:12px;color:#9fb6d3}
+#set[aria-expanded=true]{background:#2a3a52}
+@media(max-width:700px){.lb,.sm b{display:none}#setp .kb{display:none}#ctl{flex-wrap:wrap;justify-content:center;gap:5px;overflow-x:visible}#setp{bottom:calc(112px + env(safe-area-inset-bottom))}button.big{min-width:64px}select{max-width:27vw}button,select{padding:0 8px}.pb span{display:none}.pb{text-align:center}#tip{display:none}#hud{right:10px}#info{top:auto;bottom:calc(10px + 5.2em);right:10px}.sm b{display:none}}
 </style>
 </head>
 <body>
@@ -50,17 +61,25 @@ input[type=range]{width:80px;accent-color:var(--acc)}
 <div id="sub"></div>
 <button id="vstart" aria-label="Bật giọng đọc">🔊 Bật giọng đọc<small>Bấm một lần để nghe thuyết minh tiếng Việt</small></button>
 </div>
+<div id="prog" role="slider" tabindex="0" aria-label="Tiến độ giai đoạn, bấm để tua" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progf"></div><span id="progt">0%</span></div>
 <div id="ctl">
-<button id="ps" aria-label="Giai đoạn trước">⏮</button>
+<button id="ps" aria-label="Giai đoạn trước" title="Giai đoạn trước (phím ←)">⏮</button>
 <select id="stages" aria-label="Chọn giai đoạn"></select>
-<button id="ns" aria-label="Giai đoạn sau">⏭</button>
-<button id="play" class="big">⏸ Dừng</button>
-<label class="sm"><b>Tốc độ</b><input id="spd" type="range" min="0.25" max="4" step="0.25" value="1" aria-label="Tốc độ mô phỏng"><span id="spdv">1×</span></label>
+<button id="ns" aria-label="Giai đoạn sau" title="Giai đoạn sau (phím →)">⏭</button>
+<button id="play" class="big" title="Chạy / dừng (phím cách)">⏸ Dừng</button>
+<label class="sm"><b>Tốc độ</b><select id="spd" aria-label="Tốc độ mô phỏng" title="Tốc độ máy và giọng đọc (phím + / −)"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
 <button id="vo" aria-label="Bật tắt giọng đọc">🔊 Giọng</button>
-<button id="sfx" aria-label="Bật tắt tiếng máy">⚙️ Tiếng máy</button>
-<label class="sm"><b>Âm lượng</b><input id="sv" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Âm lượng tiếng máy"></label>
-<label class="sm"><b>Đọc</b><select id="vr" aria-label="Tốc độ đọc"><option value="0.8">chậm</option><option value="1" selected>vừa</option><option value="1.25">nhanh</option></select></label>
-<p id="sd" hidden></p><input id="auto" type="checkbox" checked hidden><input id="stop" type="checkbox" hidden>
+<button id="sfx" aria-label="Bật tắt tiếng máy">🔔 Tiếng máy</button>
+<button id="cam" aria-label="Về góc nhìn chuẩn" title="Về góc nhìn chuẩn của giai đoạn">🎥<span class="lb"> Góc nhìn</span></button>
+<button id="set" aria-label="Tùy chỉnh" aria-expanded="false" aria-controls="setp">☰<span class="lb"> Tùy chỉnh</span></button>
+</div>
+<div id="setp" hidden>
+<label>Âm lượng giọng <input id="vv" type="range" min="0" max="1" step="0.05" value="1"><span id="vvv">100%</span></label>
+<label>Âm lượng tiếng máy <input id="sv" type="range" min="0" max="1" step="0.05" value="0.6"><span id="svv">60%</span></label>
+<label>Tốc độ đọc <select id="vr"><option value="0.8">chậm</option><option value="1" selected>vừa</option><option value="1.25">nhanh</option></select><span id="vrv">1,00×</span></label>
+<label class="ck"><input id="auto" type="checkbox" checked> Tự chuyển sang giai đoạn sau</label>
+<p class="kb">Phím tắt: cách = chạy/dừng · ← → = giai đoạn · + − = tốc độ</p>
+<p id="sd" hidden></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
@@ -242,9 +261,11 @@ function weld(at, dir, s, p) { const o = mesh(weldGeo, M.weld, p); o.scale.setSc
 const BOLTS = [];
 function bolt(at, dir, size) { BOLTS.push({ at: at.clone(), dir: dir.clone().normalize(), s: size || 1 }); }
 function buildBolts() {
-  const g = new T.CylinderGeometry(0.06, 0.06, 0.045, 6); g.translate(0, 0.0225 + 0.012, 0);
+  // đai ốc mũ tròn: đầu ren được bọc kín, mặt cong nhẵn nên sợi lưới trượt qua không móc vào
+  const g = new T.CylinderGeometry(0.06, 0.06, 0.04, 6); g.translate(0, 0.02 + 0.012, 0);
+  const dome = new T.SphereGeometry(0.058, 12, 6, 0, TAU, 0, Math.PI / 2); dome.translate(0, 0.052, 0);
   const w = new T.CylinderGeometry(0.085, 0.085, 0.012, 14); w.translate(0, 0.006, 0);
-  const merged = mergeGeos([g, w]);
+  const merged = mergeGeos([g, dome, w]);
   const im = new T.InstancedMesh(merged, M.zinc, BOLTS.length); const q = new T.Quaternion(), mtx = new T.Matrix4();
   BOLTS.forEach((b, i) => { q.setFromUnitVectors(Y1, b.dir); mtx.compose(b.at, q, V(b.s, b.s, b.s)); im.setMatrixAt(i, mtx); });
   im.castShadow = true; im.receiveShadow = true; scene.add(im); return im;
@@ -462,7 +483,8 @@ const frame = new T.Group(); scene.add(frame);
   for (const x of [XT - 1, XW, XK + 0.25, XJ, XO, XO + 1]) { htube(V(x, YU, -3.72), V(x, YU, 3.72), 0.45, M.paint, frame); for (const z of [-3.71, 3.71]) weld(V(x, YU, z), V(0, 0, 1), 0.45, frame); }
   // giằng chéo mặt sau và hai đầu
   for (let i = 0; i < XS.length - 1; i++) { const a = V(XS[i] + 0.3, YB + 0.3, -4), b = V(XS[i + 1] - 0.3, 7.6, -4); htube(a, b, 0.4, M.paint, frame); }
-  for (const x of [-19, 13.5]) htube(V(x, YB + 0.3, -3.7), V(x, 7.6, 3.7), 0.4, M.paint, frame);
+  // giằng đầu máy: đầu vào lưới giằng thấp (dưới máng đón), lưới không quét qua thanh giằng
+  htube(V(-19, YB + 0.3, -3.7), V(-19, 5.2, 3.7), 0.4, M.paint, frame); htube(V(13.5, YB + 0.3, -3.7), V(13.5, 7.6, 3.7), 0.4, M.paint, frame);
   // bản mã tam giác ở góc cột và xà trên
   for (const x of XS) for (const z of [-4, 4]) for (const sx of [-1, 1]) {
     if ((x === -19 && sx < 0) || (x === 13.5 && sx > 0)) continue;
@@ -563,12 +585,15 @@ const lines = LZ.map((z, li) => {
     for (const [y, pz] of [[0.24, -0.23], [0.24, 0.23], [-0.24, -0.23], [-0.24, 0.23]]) cyl(0.1, 0.05, M.zinc, 0, y, pz, 'z', o.drive, 16);
     spring(V(0, 0.48, 0), V(0, 0.95, 0), 0.07, 6, 0.012, M.steel, o.drive); rbox(0.5, 0.08, 0.5, M.paint, 0, 0.98, 0, o.drive, 0.02).rotation.x = -Math.PI / 2;
     const m = motorGroup(0.5, 0.8); o.drive.add(m); alignZ(m, V(0, -0.24, d * 0.75), V(0, -0.24, 0));
-    cyl(0.09, 0.16, M.black, 0, 0.24, -d * 0.3, 'z', o.drive, 16); // bộ mã hóa đo mét dây
+    cyl(0.09, 0.16, M.black, 0, 0.24, d * 0.62, 'z', o.drive, 16); // bộ mã hóa đo mét dây (phía ngoài)
+    rbox(0.8, 1.2, 0.04, M.glass, 0, 0, d * 0.5, o.drive, 0.06); rbox(0.8, 1.2, 0.04, M.glass, 0, 0, -d * 0.36, o.drive, 0.06);
+    for (const sy of [1, -1]) rbox(0.8, 0.04, 0.86, M.glass, 0, sy * 0.6, d * 0.07, o.drive, 0.02);
+    rbox(0.14, 0.1, 0.1, M.yellowP, 0.33, 0.62, d * 0.42, o.drive, 0.02);
     htube(V(0, 0.95, 0), V(0, 14.2 - HY - 0.22, 0), 0.3, M.paint, o.drive); }
-  part(o.drive, 'Tời kéo dây hai chiều', 'Cặp lô cao su có rãnh ép dây nhờ lò xo, hai bánh răng ăn khớp, servo quay hai chiều: kéo dây chạy qua lòng kim ra sọt trước, rồi đẩy về sọt sau. Bộ mã hóa đo mét dây.');
+  part(o.drive, 'Tời kéo dây hai chiều', 'Cặp lô cao su có rãnh ép dây nhờ lò xo, hai bánh răng ăn khớp, tất cả nằm trong hộp che trong suốt có công tắc liên động, servo quay hai chiều: kéo dây chạy qua lòng kim ra sọt trước, rồi đẩy về sọt sau. Bộ mã hóa đo mét dây.');
   // hai sọt chứa dây (sọt lưới thép trên chân đế)
-  o.basketA = new T.Group(); o.basketA.position.set(XT - 2.2, 4.6, z); scene.add(o.basketA);
-  o.basketB = new T.Group(); o.basketB.position.set(XK + 1.6, 4.6, z); scene.add(o.basketB);
+  o.basketA = new T.Group(); o.basketA.position.set(XT - 2.2, 4.6, z + d * 1.8); scene.add(o.basketA);
+  o.basketB = new T.Group(); o.basketB.position.set(XK + 1.6, 4.6, z + d * 1.6); scene.add(o.basketB);
   for (const b of [o.basketA, o.basketB]) {
     for (const [y, r] of [[-0.6, 0.6], [0, 0.675], [0.6, 0.75]]) { const t = new T.Mesh(new T.TorusGeometry(r, 0.018, 5, 32), M.zinc); t.rotation.x = Math.PI / 2; t.position.y = y; add(t, b); }
     for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; rod(V(Math.cos(a) * 0.6, -0.6, Math.sin(a) * 0.6), V(Math.cos(a) * 0.75, 0.6, Math.sin(a) * 0.75), 0.01, M.zinc, b); }
@@ -582,13 +607,16 @@ const lines = LZ.map((z, li) => {
   part(o.basketB, 'Sọt dây sau', 'Sọt lưới thép trên chân đế; chứa phần dây chưa luồn giữa các mẻ, đầu dây tự do luôn nằm trong lòng kim.');
   // lô kéo ra
   o.out = new T.Group(); o.out.position.set(XO, HY, z); scene.add(o.out);
-  { o.out.userData.r = rollerPair(0.3, 0.6, 0.32, o.out, d);
-    for (const pz of [-0.36, 0.36]) { const pl = plateHoles(0.9, 1.6, 0.06, [[0, 0.32, 0.08], [0, -0.32, 0.08]], M.paint, o.out); pl.position.set(0, 0.1, pz); for (const y of [0.32, -0.32]) cyl(0.13, 0.07, M.zinc, 0, y, pz, 'z', o.out, 18); }
-    const gb = rbox(0.55, 0.55, 0.4, M.motor, 0, -0.32, -d * 0.72, o.out, 0.05); // hộp số
-    const m = motorGroup(0.5, 0.75); o.out.add(m); alignZ(m, V(0, -0.32, -d * 0.95), V(0, -0.32, 0)); m.position.y = -0.32; m.position.z = -d * 0.93;
-    const pc = pneuBody(0.6, 0.3, o.out, { hx: 0.4 }); alignZ(pc, V(0, 0.95, 0), V(0, 1.7, 0)); rod(V(0, 0.62, 0), V(0, 1.0, 0), 0.03, M.chrome, o.out);
-    htube(V(0, 1.7, 0), V(0, 14.2 - HY - 0.22, 0), 0.3, M.paint, o.out); }
-  part(o.out, 'Lô kéo ra', 'Cặp lô cao su có rãnh, lô trên ép bằng xy lanh khí, lô dưới chạy bằng động cơ giảm tốc: kéo dây đã luồn cùng mép lưới ra khỏi máy đúng một bước chì (khoảng 90 mm) mỗi chu kỳ; có bộ mã hóa đo mét.');
+  { const og = new T.Group(); og.position.z = d * 0.22; o.out.add(og); og.userData.keep = 1; o.out.userData.r = rollerPair(0.3, 0.6, 0.32, og, d);
+    for (const pz of [-0.36 + d * 0.22, 0.36 + d * 0.22]) { const pl = plateHoles(0.9, 1.6, 0.06, [[0, 0.32, 0.08], [0, -0.32, 0.08]], M.paint, o.out); pl.position.set(0, 0.1, pz); for (const y of [0.32, -0.32]) cyl(0.13, 0.07, M.zinc, 0, y, pz, 'z', o.out, 18); }
+    rbox(0.55, 0.55, 0.4, M.motor, 0, -0.32, d * 0.86, o.out, 0.05); // hộp số đặt phía ngoài, xa lưới
+    const m = motorGroup(0.5, 0.75); o.out.add(m); alignZ(m, V(0, -0.32, d * 1.08), V(0, -0.32, 0));
+    // nắp che trong suốt bao phía trên, phía ngoài; phía trong là tấm hông thép, lưới không với tới lô
+    rbox(1.0, 0.04, 0.95, M.glass, 0, 0.74, d * 0.68, o.out, 0.02); rbox(1.0, 1.46, 0.04, M.glass, 0, 0, d * 1.12, o.out, 0.06);
+    rbox(0.16, 0.12, 0.1, M.yellowP, 0.42, 0.78, d * 0.95, o.out, 0.02); // công tắc khóa liên động của nắp
+    const pc = pneuBody(0.6, 0.3, o.out, { hx: 0.4 }); alignZ(pc, V(0, 0.95, d * 0.22), V(0, 1.7, d * 0.22)); rod(V(0, 0.62, d * 0.22), V(0, 1.0, d * 0.22), 0.03, M.chrome, o.out);
+    htube(V(0, 1.7, d * 0.22), V(0, 14.2 - HY - 0.22, d * 0.22), 0.3, M.paint, o.out); }
+  part(o.out, 'Lô kéo ra', 'Cặp lô cao su có rãnh trong hộp che trong suốt có công tắc liên động (mở nắp là máy dừng), lô trên ép bằng xy lanh khí, lô dưới chạy bằng động cơ giảm tốc đặt phía ngoài: kéo dây đã luồn cùng mép lưới ra khỏi máy đúng một bước chì (khoảng 90 mm) mỗi chu kỳ; có bộ mã hóa đo mét.');
   // vòng mắt lưới (mắt biên) quanh kim và quanh dây
   o.rings = new T.InstancedMesh(new T.TorusGeometry(0.05, 0.006, 6, 14).rotateY(Math.PI / 2).scale(1, 1.4, 1), nylon(0xf0f4f0), 260);
   o.rings.instanceMatrix.setUsage(T.DynamicDrawUsage); o.rings.frustumCulled = false; scene.add(o.rings);
@@ -612,18 +640,17 @@ function flat_(o) { o.rotation.x = -Math.PI / 2; return o; }
 // trạm kẹp chì (đường B): giá treo, hai thân xy lanh đứng yên, đe đỡ dây có rãnh, con lăn dẫn dây
 const crimp = new T.Group(); scene.add(crimp);
 { flat_(rbox(1.2, 2.6, 0.15, M.paint, XJ, HY + 1.9, ZB, crimp, 0.05)); for (const x of [-0.4, 0.4]) for (const dz of [-0.15, 0.15]) bolt(V(XJ + x, HY + 1.975, ZB + dz), V(0, 1, 0), 0.6);
-  for (const s of [-1, 1]) {
-    const b = pneuBody(0.9, 0.38, crimp, { hx: 0.4 }); alignZ(b, V(XJ, HY, ZB + s * 0.95), V(XJ, HY, ZB + s * 2));
-    box(0.08, 2.3, 0.5, M.paint, XJ - 0.3, HY + 0.73, ZB + s * 1.35, crimp); box(0.08, 2.3, 0.5, M.paint, XJ + 0.3, HY + 0.73, ZB + s * 1.35, crimp);
-    for (const x of [-0.3, 0.3]) for (const y of [HY + 1.85]) bolt(V(XJ + x, y, ZB + s * 1.35), V(0, 1, 0), 0.6);
-  }
-  const anv = rbox(0.5, 0.22, 0.34, M.hard, XJ, HY - 0.16, ZB, crimp, 0.03); box(0.2, 0.1, 2.8, M.paint, XJ + 0.3, HY - 0.32, ZB, crimp); box(0.2, 0.1, 0.2, M.paint, XJ + 0.12, HY - 0.32, ZB, crimp);
+  for (const y of [HY, HY + 0.6]) { const b = pneuBody(0.9, 0.38, crimp, { hx: 0.4 }); alignZ(b, V(XJ, y, ZB + 0.95), V(XJ, y, ZB + 2)); }
+  box(0.08, 2.3, 0.5, M.paint, XJ - 0.3, HY + 0.73, ZB + 1.35, crimp); box(0.08, 2.3, 0.5, M.paint, XJ + 0.3, HY + 0.73, ZB + 1.35, crimp);
+  for (const x of [-0.3, 0.3]) bolt(V(XJ + x, HY + 1.85, ZB + 1.35), V(0, 1, 0), 0.6);
+  const anv = rbox(0.5, 0.22, 0.34, M.hard, XJ, HY - 0.16, ZB + 0.05, crimp, 0.03); box(0.2, 0.1, 1.3, M.paint, XJ + 0.3, HY - 0.32, ZB + 0.72, crimp);
   for (const x of [XJ - 0.9, XJ + 0.9]) { const g = new T.Mesh(new T.TorusGeometry(0.07, 0.03, 8, 20), M.ceramic); g.position.set(x, HY, ZB); g.rotation.y = Math.PI / 2; add(g, crimp); box(0.05, 0.5, 0.05, M.zinc, x, HY + 0.32, ZB, crimp); } }
-part(crimp, 'Giá trạm kẹp chì', 'Gắn trên xà trên, ngay trên dây chì: hai thân xy lanh Ø40 đối đầu, đe thép tôi có rãnh đỡ dây, hai khuyên sứ dẫn dây vào đúng tâm hàm.');
+part(crimp, 'Giá trạm kẹp chì', 'Gắn trên xà trên, ngay trên dây chì: hai thân xy lanh Ø40 đều đặt ở phía ngoài máy (không có gì chĩa vào vùng lưới), đe thép tôi có rãnh đỡ dây, hai khuyên sứ dẫn dây vào đúng tâm hàm.');
 const jaws = [-1, 1].map(s => { const g = new T.Group(); scene.add(g);
   rbox(0.3, 0.3, 0.25, M.hard, 0, 0, 0, g, 0.03); box(0.32, 0.06, 0.04, M.black, 0, 0, -s * 0.125, g); // mặt hàm có rãnh
-  rod(V(0, 0, s * 0.12), V(0, 0, s * 1.05), 0.06, M.chrome, g); cyl(0.09, 0.1, M.zinc, 0, 0, s * 0.18, 'z', g, 6);
-  g.userData.s = s; part(g, 'Hàm kẹp khí nén', 'Hàm thép tôi có rãnh định hình, bắt vào cần xy lanh; hai xy lanh ép hai hàm từ hai bên, bóp viên chì xẻ rãnh ôm chặt dây; lực ép chỉnh bằng van điều áp.'); return g; });
+  if (s > 0) { rod(V(0, 0, 0.12), V(0, 0, 1.05), 0.06, M.chrome, g); cyl(0.09, 0.1, M.zinc, 0, 0, 0.18, 'z', g, 6); }
+  else { rod(V(-0.12, 0.13, 0), V(-0.12, 0.6, 0), 0.045, M.hard, g); rod(V(-0.12, 0.6, 0), V(-0.12, 0.6, 1.45), 0.045, M.hard, g); rod(V(-0.12, 0.6, 1.45), V(0, 0.6, 1.5), 0.045, M.hard, g); rod(V(0, 0.6, 1.5), V(0, 0.6, 2.05), 0.06, M.chrome, g); } // hàm trong: tay đòn vòng qua phía trên dây, kéo từ ngoài
+  g.userData.s = s; part(g, 'Hàm kẹp khí nén', 'Hàm thép tôi có rãnh định hình, cạnh bo tròn. Hàm ngoài đẩy thẳng; hàm trong treo trên tay đòn vòng qua phía trên dây, kéo từ phía ngoài, nên bên trong vùng lưới không có xy lanh nào; bóp viên chì xẻ rãnh ôm chặt dây; lực ép chỉnh bằng van điều áp.'); return g; });
 const bowl = new T.Group(); bowl.position.set(XJ + 1.8, HY + 2.7, ZB + 3.0); scene.add(bowl);
 { const b = lathe([[0.7, -0.4], [0.72, -0.42], [1.0, 0.38], [1.06, 0.42], [1.06, 0.45], [0.98, 0.43], [0.68, -0.36]], M.steel, bowl, 40); b.material = b.material.clone(); b.material.side = T.DoubleSide;
   cyl(0.7, 0.06, M.steel, 0, -0.4, 0, null, bowl, 32);
@@ -705,6 +732,71 @@ for (const x of [-18.5, 13]) { const e = new T.Group(); e.position.set(x, 9.5, 4
   cyl(0.1, 0.06, M.black, 0, 0, 0.22, 'z', e, 16); const gr = new T.Mesh(new T.TorusGeometry(0.3, 0.03, 6, 24, Math.PI), M.yellowP); gr.position.z = 0.25; add(gr, e);
   box(0.06, 0.35, 0.06, M.paint, 0, -0.45, -0.1, e);
   part(e, 'Nút dừng khẩn', 'Nút nấm đỏ có vòng chắn, tự giữ khi đập: cắt điện servo và xả khí nén ngay; có ở cả hai đầu máy, xoay để nhả.'); }
+// --- CHỐNG VƯỚNG LƯỚI: máng dẫn nhẵn ôm thân lưới, khuyên dẫn mép, cảm biến lệch/kẹt, máng trượt ra, dây kéo dừng khẩn
+// Thân lưới nằm trong máng inox kín hai bên, mọi cơ cấu chuyển động ở phía ngoài máng hoặc phía trên mép lưới.
+const CH = { x1: XW + 0.7, x2: XO + 0.55, wz: 1.15, top: 11.62, floor: 8.2 };
+let netLow = 0, jamN = 0; const JAM_Y = 8.42;
+const TRAY = { x1: -21.8, x2: XW + 0.7, wz: 3.3, y: 7.0, h: 1.2 };
+const CHUTE = { x1: XO + 0.8, y1: 10.9, x2: 15.4, y2: 3.7, wz: 1.9 };
+function channelGeo(wz, h, L, t, r) { // tiết diện chữ U bo tròn, đùn theo chiều dài L
+  const s = new T.Shape();
+  s.moveTo(-wz, h); s.lineTo(-wz, r); s.quadraticCurveTo(-wz, 0, -wz + r, 0); s.lineTo(wz - r, 0); s.quadraticCurveTo(wz, 0, wz, r); s.lineTo(wz, h);
+  s.lineTo(wz - t, h); s.lineTo(wz - t, r); s.quadraticCurveTo(wz - t, t, wz - r, t); s.lineTo(-wz + r, t); s.quadraticCurveTo(-wz + t, t, -wz + t, r); s.lineTo(-wz + t, h); s.lineTo(-wz, h);
+  const g = new T.ExtrudeGeometry(s, { depth: L, bevelEnabled: false, curveSegments: 8 }); g.rotateY(Math.PI / 2); return g;
+}
+const trough = new T.Group(); scene.add(trough);
+{ const L = CH.x2 - CH.x1; const tm = mesh(channelGeo(CH.wz, CH.top - CH.floor, L, 0.03, 0.4), M.steel, trough); tm.position.set(CH.x1, CH.floor, 0);
+  for (const sz of [-1, 1]) { rod(V(CH.x1, CH.top + 0.03, sz * (CH.wz - 0.015)), V(CH.x2, CH.top + 0.03, sz * (CH.wz - 0.015)), 0.05, M.steel, trough); // mép cuộn tròn
+    for (const x of [CH.x1, CH.x2]) { const c = new T.Mesh(new T.SphereGeometry(0.05, 10, 8), M.steel); c.position.set(x, CH.top + 0.03, sz * (CH.wz - 0.015)); add(c, trough); }
+    // tấm chắn trong ở vùng bánh kim: ngăn thân lưới chạm vành dưới bánh kim
+    const gx = (CH.x1 + XW - 1.1) / 2, gw = CH.x1 - (XW - 1.1);
+    rbox(gw, 2.05, 0.03, M.steel, gx, 10.5, sz * 1.12, trough, 0.06); rod(V(XW - 1.1, 11.55, sz * 1.12), V(CH.x1, 11.55, sz * 1.12), 0.04, M.steel, trough); }
+  for (const x of [CH.x1 + 1.2, -6, 0, 6, CH.x2 - 1.2]) { htube(V(x, 1.95, 0), V(x, CH.floor - 0.02, 0), 0.25, M.paint, trough); box(0.25, 0.1, 2.0, M.paint, x, CH.floor - 0.07, 0, trough); }
+  for (const sz of [-1, 1]) box(0.06, 0.06, 0.5, M.steel, XW - 1.05, 9.5, sz * 1.0, trough);
+}
+{ const L = TRAY.x2 - TRAY.x1; const tm = mesh(channelGeo(TRAY.wz, TRAY.h, L, 0.03, 0.9), M.steel, trough); tm.position.set(TRAY.x1, TRAY.y, 0);
+  for (const sz of [-1, 1]) rod(V(TRAY.x1, TRAY.y + TRAY.h + 0.03, sz * (TRAY.wz - 0.015)), V(TRAY.x2, TRAY.y + TRAY.h + 0.03, sz * (TRAY.wz - 0.015)), 0.05, M.steel, trough);
+  rod(V(TRAY.x1 - 0.02, TRAY.y + 0.05, -TRAY.wz + 0.3), V(TRAY.x1 - 0.02, TRAY.y + 0.05, TRAY.wz - 0.3), 0.06, M.steel, trough); // mép đầu cuộn tròn
+  for (const x of [TRAY.x1 + 0.8, -17.3]) { htube(V(x, 1.0, 0), V(x, TRAY.y - 0.02, 0), 0.25, M.paint, trough); box(0.25, 0.1, 2.6, M.paint, x, TRAY.y - 0.07, 0, trough); box(0.9, 0.06, 0.9, M.paint, x, 0.98, 0, trough); } }
+// khuyên sứ giữ dây thẳng trục từ mũi kim tới tời (gai bánh kim là gai chẻ đôi, chạy hai bên trục kim)
+for (const z of [ZA, ZB]) { const e = new T.Mesh(new T.TorusGeometry(0.07, 0.025, 8, 20), M.ceramic); e.position.set(XT - 0.8, HY, z); e.rotation.y = Math.PI / 2; add(e, trough); rod(V(XT - 0.8, HY + 0.1, z), V(XT - 0.8, 14.2 - 0.22, z), 0.03, M.zinc, trough); }
+part(trough, 'Máng dẫn lưới', 'Máng inox đánh bóng ôm thân lưới suốt chiều dài máy, phía đầu vào có máng đón rộng hứng phần lưới võng (lưới không chạm khung, thanh giằng): hai vách nhẵn cao tới sát dưới mép, mép trên cuộn tròn Ø10, đáy bo tròn, không có bu lông hay góc cạnh bên trong. Thân lưới nằm trong máng, tất cả lô, bánh răng, xy lanh, động cơ đều ở phía ngoài vách hoặc phía trên mép lưới. Ở vùng bánh kim có thêm tấm chắn trong để thân lưới không chạm vành dưới bánh kim.');
+const guides = new T.Group(); scene.add(guides);
+for (const sz of [-1, 1]) for (const x of [-21.5, -19]) {
+  const y = edgeY(x) - 0.08, z = edgeZ(x, sz * 1.5);
+  const r = new T.Mesh(new T.TorusGeometry(0.16, 0.035, 10, 28), M.ceramic); r.position.set(x, y, z); r.rotation.y = Math.PI / 2; add(r, guides);
+  rod(V(x, y + 0.2, z), V(x, 14.2 - 0.22, z), 0.04, M.zinc, guides); box(0.12, 0.12, 0.12, M.zinc, x, 13.9, z, guides);
+  const fs = rbox(0.12, 0.3, 0.12, M.yellowP, x + 0.25, y, z + sz * 0.22, guides, 0.03); // cảm biến chữ U báo mép lệch
+}
+part(guides, 'Khuyên dẫn mép lưới', 'Khuyên sứ nhẵn Ø32 dẫn mép trên và mép dưới từ cuộn tới bánh kim theo đúng một đường, mép không lắc ra ngoài; mỗi khuyên có cảm biến chữ U: mép trượt ra khỏi khuyên là máy dừng.');
+const jam = new T.Group(); scene.add(jam);
+{ const yb = JAM_Y; for (const x of [CH.x1 + 0.05, CH.x2 - 0.05]) rbox(0.1, 0.22, 0.22, M.yellowP, x, yb, 0, jam, 0.03);
+  const bm = rod(V(CH.x1 + 0.1, yb, 0), V(CH.x2 - 0.1, yb, 0), 0.007, new T.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.5 }), jam); bm.castShadow = false;
+  for (const x of [XT - 1.6, XO - 0.9]) rbox(0.14, 0.14, 0.2, M.yellowP, x, HY + 0.55, 0, jam, 0.03); }
+part(jam, 'Cảm biến lưới lệch, kẹt', 'Tia quang chạy dọc đáy máng: lưới bị kéo trĩu xuống (kẹt ở đâu đó phía trước) là chạm tia, máy dừng. PLC so mét dây của tời và lô kéo ra: lệch quá 2% là có chỗ kẹt, máy dừng. Cảm biến lực căng ở khuyên mép báo khi mép bị giật.');
+const outChute = new T.Group(); scene.add(outChute);
+{ const L = Math.hypot(CHUTE.x2 - CHUTE.x1, CHUTE.y2 - CHUTE.y1); const cm = mesh(channelGeo(CHUTE.wz, 0.5, L, 0.03, 0.3), M.steel, outChute); cm.position.y = -0.03;
+  outChute.position.set(CHUTE.x1, CHUTE.y1, 0); outChute.rotation.z = Math.atan2(CHUTE.y2 - CHUTE.y1, CHUTE.x2 - CHUTE.x1);
+  for (const sz of [-1, 1]) rod(V(0, 0.5, sz * (CHUTE.wz - 0.015)), V(L, 0.5, sz * (CHUTE.wz - 0.015)), 0.05, M.steel, outChute);
+  for (const k of [0.2, 0.75]) htube(V(L * k, -0.05, 0), V(L * k, -(CHUTE.y1 - 0.1 - (CHUTE.y1 - CHUTE.y2) * k) / Math.cos(outChute.rotation.z), 0), 0.2, M.paint, outChute); }
+part(outChute, 'Máng trượt ra thùng', 'Máng inox nghiêng, đáy bo tròn: dây và lưới đã kẹp chì trượt xuống thùng, không rủ lung tung xuống sàn hay quấn vào chân máy.');
+const cord = new T.Group(); scene.add(cord);
+{ const cz = 4.45, cy = 8.6; rod(V(-19, cy, cz), V(13.5, cy, cz), 0.022, M.red, cord);
+  for (const x of [-6, 7]) { const e = new T.Mesh(new T.TorusGeometry(0.07, 0.015, 6, 16), M.zinc); e.position.set(x, cy, cz); e.rotation.y = Math.PI / 2; add(e, cord); box(0.04, 0.05, 0.15, M.zinc, x, cy, cz - 0.08, cord); }
+  for (const x of [-19.35, 13.85]) { rbox(0.4, 0.5, 0.3, M.yellowP, x, cy, cz, cord, 0.05); cyl(0.07, 0.06, M.blue, x, cy + 0.1, cz + 0.16, 'z', cord, 16); } }
+part(cord, 'Dây kéo dừng khẩn', 'Dây đỏ chạy suốt mặt trước máy, kéo ở bất kỳ chỗ nào là dừng khẩn (cắt servo, xả khí). Đặt lại bằng nút xanh ở hộp hai đầu.');
+function inChannel(p, j) { // giữ thân lưới trong máng (va chạm với vách và đáy)
+  const x = p[j]; let y = p[j + 1], z = p[j + 2];
+  if (x >= CH.x1 && x <= CH.x2) { if (y < CH.top + 0.02) { const lim = CH.wz - 0.05; if (z > lim) z = lim; else if (z < -lim) z = -lim; } if (y < CH.floor + 0.05) y = CH.floor + 0.05; }
+  else if (x >= XW - 1.1 && x < CH.x1 && y < 11.55) { z = cl(z, -1.05, 1.05); }
+  if (x >= TRAY.x1 && x < TRAY.x2) { if (y < TRAY.y + 0.05) y = TRAY.y + 0.05; if (y < TRAY.y + TRAY.h) z = cl(z, -TRAY.wz + 0.08, TRAY.wz - 0.08); }
+  if (x > CH.x1 && x < CH.x2 && y < JAM_Y + 0.04) netLow++;
+  p[j + 1] = y; p[j + 2] = z;
+}
+function onAxis(p, z) { for (let k = 0; k < p.length; k += 3) if (p[k] > XT - 1.0 && p[k] < XT) { p[k + 1] = HY; p[k + 2] = z; } }
+function onChute(p) { // dây ra nằm trên máng trượt, không xuyên qua máng
+  for (let k = 0; k < p.length; k += 3) { const x = p[k]; if (x < CHUTE.x1 || x > CHUTE.x2) continue; const yc = lerp(CHUTE.y1, CHUTE.y2, (x - CHUTE.x1) / (CHUTE.x2 - CHUTE.x1)) + 0.06; if (p[k + 1] < yc) p[k + 1] = yc; p[k + 2] = cl(p[k + 2], -CHUTE.wz + 0.08, CHUTE.wz - 0.08); }
+}
 // --- bu lông cho cả máy (một khối nhân bản)
 const boltsI = buildBolts();
 // --- xưởng: bàn nguội, giá kệ, bình chữa cháy, kiện lưới, pallet, cột nhà xưởng
@@ -737,7 +829,7 @@ const CX0 = -26, CDX = 0.4, CNC = Math.round((XO - CX0) / CDX) + 1, CNR = 20, CR
 const web = { p: new Float32Array(CNC * CNR * 3), q: new Float32Array(CNC * CNR * 3), ok: false };
 const webL = lineSet(CNC * CNR * 2, 0xe6eee8); webL.material.transparent = true; webL.material.opacity = 0.55;
 webL.userData.info = { name: 'Thân tấm lưới trắng', fn: 'Lưới cao 70 cm võng giữa hai đường chạy; chỉ hai mép đi qua máy để luồn dây.' };
-function edgeY(x) { return x < XW ? lerp(9 + 1.2, HY, cl((x - (XR + 1.2)) / (XW - XR - 1.2), 0, 1)) : HY; }
+function edgeY(x) { return x < XW ? lerp(9 + 1.2, HY - 1.3, cl((x - (XR + 1.2)) / (XW - XR - 1.2), 0, 1)) : HY; }
 function edgeZ(x, z) { return x < XW ? lerp(z * 2.33, z, cl((x - (XR + 1.2)) / (XW - XR - 1.2), 0, 1)) : z; }
 function updWeb(dt, shake) {
   const p = web.p, q = web.q;
@@ -747,11 +839,12 @@ function updWeb(dt, shake) {
     const j = 3 * (k * CNC + i), x = CX0 + i * CDX;
     if (k === 0 || k === CNR - 1 || i === CNC - 1) { const z = edgeZ(x, k === 0 ? ZA : k === CNR - 1 ? ZB : lerp(ZA, ZB, k / (CNR - 1))); const y = i === CNC - 1 && k > 0 && k < CNR - 1 ? HY - 0.3 - Math.sin(k / (CNR - 1) * Math.PI) * 1.2 : edgeY(x) - 0.08; p[j] = q[j] = x; p[j + 1] = q[j + 1] = y; p[j + 2] = q[j + 2] = z; continue; }
     for (let a = 0; a < 3; a++) { const v = (p[j + a] - q[j + a]) * 0.975; q[j + a] = p[j + a]; p[j + a] += v + (a === 1 ? g : 0); }
-    p[j + 2] += shake * 0.002 * Math.sin(clock * 5 + i * 0.3 + k);
+    p[j + 2] += shake * 0.002 * Math.sin(clock * 5 + i * 0.3 + k) + SC.netBias * dt * dt * 3;
   }
   const cons = (ja, jb, rest) => { const dx = p[jb] - p[ja], dy = p[jb + 1] - p[ja + 1], dz = p[jb + 2] - p[ja + 2], d = Math.hypot(dx, dy, dz); if (d <= rest) return; const f = (d - rest) / d / 2; p[ja] += dx * f; p[ja + 1] += dy * f; p[ja + 2] += dz * f; p[jb] -= dx * f; p[jb + 1] -= dy * f; p[jb + 2] -= dz * f; };
   for (let it = 0; it < 3; it++) {
-    for (let k = 0; k < CNR - 1; k++) for (let i = 0; i < CNC; i++) cons(3 * (k * CNC + i), 3 * ((k + 1) * CNC + i), CREST);
+    for (let k = 0; k < CNR - 1; k++) for (let i = 0; i < CNC; i++) cons(3 * (k * CNC + i), 3 * ((k + 1) * CNC + i), CREST * SC.netSlack);
+    netLow = 0; for (let k = 1; k < CNR - 1; k++) for (let i = 0; i < CNC - 1; i++) inChannel(p, 3 * (k * CNC + i));
     for (let k = 1; k < CNR - 1; k++) for (let i = 0; i < CNC - 1; i++) cons(3 * (k * CNC + i), 3 * (k * CNC + i + 1), CDX * 1.05);
     for (let k = 0; k < CNR; k++) for (let i = 0; i < CNC; i++) { const j = 3 * (k * CNC + i); if (k === 0 || k === CNR - 1 || i === CNC - 1) { const x = CX0 + i * CDX, z = edgeZ(x, k === 0 ? ZA : k === CNR - 1 ? ZB : lerp(ZA, ZB, k / (CNR - 1))); p[j] = x; p[j + 2] = z; p[j + 1] = i === CNC - 1 && k > 0 && k < CNR - 1 ? HY - 0.3 - Math.sin(k / (CNR - 1) * Math.PI) * 1.2 : edgeY(x) - 0.08; } }
   }
@@ -764,7 +857,7 @@ function updWeb(dt, shake) {
 
 // --- nhãn
 lab('Cuộn lưới trắng', XR, 11.4, 0, [0, 4]); lab('Bánh kim', XW, HY - 2.2, ZB + 0.4, [1, 4]); lab('Kim luồn', -10, HY + 0.5, ZB, [1, 2, 4]); lab('Tời kéo dây', XT - 1, HY + 1.6, ZB, [1, 2]);
-lab('Sọt dây', XK + 1.6, 5.6, ZB + 0.8, [2]); lab('Tấm gạt mẻ', XK - 1.5, HY + 0.8, ZB, [2]); lab('Trạm kẹp chì', XJ, HY + 2.3, ZB - 0.6, [3, 4, 5]); lab('Nồi rung cấp chì', XJ + 1.8, HY + 3.4, ZB + 3, [3, 4, 5]);
+lab('Sọt dây', XK + 1.6, 5.6, ZB + 2.4, [2]); lab('Tấm gạt mẻ', XK - 1.5, HY + 0.8, ZB, [2]); lab('Trạm kẹp chì', XJ, HY + 2.3, ZB - 0.6, [3, 4, 5]); lab('Nồi rung cấp chì', XJ + 1.8, HY + 3.4, ZB + 3, [3, 4, 5]);
 lab('Lô kéo ra', XO, HY + 1, ZB, [4, 6]); lab('Thùng hứng', XBIN, 3.6, 3, [4, 6]); lab('Tủ điện + PLC', 8.5, 9.9, 6.2, [4, 5]); lab('Dao nhiệt', XO + 1, HY + 2, 0, [6]); lab('Thân lưới 70 cm võng giữa', -10, 8.6, 2.6, [0, 4]);
 const lCount = lab('', XW, HY + 1.2, ZB, [1]);
 
@@ -858,7 +951,7 @@ const RUNNING = () => stage >= 1 && stage <= S_CUT;
    (2) giọng tiếng Việt trực tuyến (tệp âm thanh tải theo từng câu, cần mạng);
    (3) chỉ phụ đề, kèm hướng dẫn khắc phục. Trình duyệt chỉ cho phát tiếng sau một cú bấm của người xem. */
 const SS = window.speechSynthesis || null;
-let voiceOn = true, unlocked = false, viVoice = null, rate = 1, subHold = 0, online = true, engine = 'none';
+let voiceOn = true, unlocked = false, viVoice = null, rate = 1, voiceVol = 1, subHold = 0, online = true, engine = 'none';
 const spoken = new Set(), saidLog = [];
 const AU = new Audio(); AU.preload = 'auto';
 let auQ = [], auBusy = false, auText = '';
@@ -880,11 +973,14 @@ function chunks(t) {
 }
 // vgen: số lượt đọc; mỗi lần cắt ngang (chuyển giai đoạn, bấm chi tiết) tăng lên, mọi sự kiện của lượt cũ bị bỏ qua
 let vgen = 0, auErrN = 0, auTimer = 0, vPendG = -1, vPaused = false;
+// tốc độ đọc thực tế: theo nút tốc độ đọc, và nhanh lên khi máy chạy nhanh (để lời theo kịp máy)
+function voiceRate() { return cl(rate * (speed > 1 ? Math.min(1.8, 1 + (speed - 1) * 0.3) : 1), 0.5, 2); }
+function applyVoice() { try { AU.defaultPlaybackRate = AU.playbackRate = voiceRate(); AU.volume = voiceVol; } catch (e) { } }
 function auNext() {
   clearTimeout(auTimer);
   if (!auQ.length) { auBusy = false; return; }
   auBusy = true; const q = auQ.shift(), g = vgen;
-  AU.src = TTS_URL(q); AU.playbackRate = rate;
+  AU.src = TTS_URL(q); applyVoice();
   auTimer = setTimeout(() => { if (g === vgen && auBusy && AU.paused && !vPaused) auErr(g); }, 7000); // tải quá lâu
   const p = AU.play();
   if (p && p.catch) p.catch(e => { if (g !== vgen || (e && e.name === 'AbortError')) return; if (e && e.name === 'NotAllowedError') { auQ = []; auBusy = false; return; } auErr(g); });
@@ -908,7 +1004,7 @@ function say(text, interrupt) {
   setSub(text); subHold = clock + 5;
   if (engine === 'may') {
     const g = vgen; vPendG = g; // câu đang chờ phát vẫn tính là đang đọc
-    const go = () => { if (g !== vgen) return; try { const u = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN'; u.voice = viVoice; u.rate = rate; u.onstart = () => { if (g === vgen) setSub(text); }; SS.speak(u); } catch (e) { setSub(text); } if (vPendG === g) vPendG = -1; };
+    const go = () => { if (g !== vgen) return; try { const u = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN'; u.voice = viVoice; u.rate = voiceRate(); u.volume = voiceVol; u.onstart = () => { if (g === vgen) setSub(text); }; SS.speak(u); } catch (e) { setSub(text); } if (vPendG === g) vPendG = -1; };
     if (interrupt) setTimeout(go, 60); else go(); // Chrome hay nuốt câu nói ngay sau lệnh hủy, chờ một nhịp
   } else { auText = text; auQ.push(...chunks(text)); if (!auBusy) auNext(); }
 }
@@ -985,7 +1081,7 @@ function makeSfx(ctx) {
   let on = true, vol = 0.6;
   const set = (g, v, w) => g.gain.setTargetAtTime(v, w, 0.04);
   return {
-    log, ctx,
+    log, ctx, master,
     setOn(v) { on = v; master.gain.setTargetAtTime(on ? vol : 0, ctx.currentTime, 0.05); },
     setVol(v) { vol = v; if (on) master.gain.setTargetAtTime(vol, ctx.currentTime, 0.05); },
     start(w) { master.gain.setTargetAtTime(on ? vol : 0, w, 0.05); },
@@ -1034,9 +1130,9 @@ function startSfx() {
   if (sfx) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   try { const ctx = new AC(); sfx = makeSfx(ctx); sfx.setVol(sfxVol); sfx.setOn(sfxOn); prevMt = mt; if (ctx.resume) ctx.resume(); } catch (e) { sfx = null; }
 }
-function updSfxBtn() { $('sfx').innerHTML = (sfxOn ? '⚙️' : '🚫') + '<span class="lb"> Tiếng máy</span>'; $('sfx').classList.toggle('off', !sfxOn); }
+function updSfxBtn() { $('sfx').innerHTML = (sfxOn ? '🔔' : '🔕') + '<span class="lb"> Tiếng máy</span>'; $('sfx').classList.toggle('off', !sfxOn); }
 $('sfx').addEventListener('click', () => { sfxOn = !sfxOn; if (sfx) sfx.setOn(sfxOn); updSfxBtn(); });
-$('sv').addEventListener('input', e => { sfxVol = +e.target.value; if (sfx) sfx.setVol(sfxVol); });
+
 updSfxBtn();
 // Kiểm tra không phát ra loa: dựng lại âm thanh của một giai đoạn trong bối cảnh offline rồi đo
 async function sfxOffline(st, secs) {
@@ -1058,7 +1154,7 @@ async function sfxOffline(st, secs) {
   return { stage: st, secs, peak: +peak.toFixed(3), rms: +Math.sqrt(sum / d.length).toFixed(4), nonFinite: bad, events: counts };
 }
 let lastS = null;
-$('vr').addEventListener('change', e => { rate = +e.target.value; AU.playbackRate = rate; });
+
 updVoiceBtn();
 
 /* ---------- Máy chạy theo chu kỳ: gom mẻ, kéo dây, gạt mẻ, đẩy dây về; kéo ra; kẹp chì ---------- */
@@ -1102,8 +1198,8 @@ function drawMachine(dt) {
     o.drive.userData.r[0].rotation.z += pull * dt * 12; o.drive.userData.r[1].rotation.z -= pull * dt * 12;
     o.basketA.userData.pile.scale.setScalar(0.15 + fA * 0.85); o.basketB.userData.pile.scale.setScalar(0.15 + fB * 0.85);
     const sl = Math.max(pdtG, 1 / 120);
-    o.rB.step([V(XK + 0.3, HY, z), V(XK + 1.6, lerp(HY - 0.1, 5.0, fB), z), V(XK + 2.9, HY, z)], 0.04, sl, 8, G * 0.2, 0); updRope(o.mB, o.rB.p);
-    o.mA.visible = fA > 0.02; if (o.mA.visible) { o.rA.step([V(XT - 0.2, HY, z), V(XT - 1.0, HY, z), V(XT - 2.2, lerp(HY - 0.5, 5.0, fA), z)], 0.08, sl, 8, G * 0.2, 0); updRope(o.mA, o.rA.p); }
+    o.rB.step([V(XK + 0.3, HY, z), V(XK + 1.6, lerp(HY - 0.1, 5.0, fB), z + Math.sign(z) * 1.6 * fB), V(XK + 2.9, HY, z)], 0.04 * SC.ropeSlack, sl, 8, G * 0.2, 0); updRope(o.mB, o.rB.p);
+    o.mA.visible = fA > 0.02; if (o.mA.visible) { o.rA.step([V(XT - 0.2, HY, z), V(XT - 1.0, HY, z), V(XT - 2.2, lerp(HY - 0.5, 5.0, fA), z + Math.sign(z) * 1.8 * fA)], 0.08 * SC.ropeSlack, sl, 8, G * 0.2, 0); onAxis(o.rA.p, z); updRope(o.mA, o.rA.p); }
     setRod(o.rope, V(XK + 2.9, HY, z - (o.rope2 ? 0.018 : 0)), V(XO + 0.4, HY, z - (o.rope2 ? 0.018 : 0))); if (o.rope2) setRod(o.rope2, V(XK + 2.9, HY, z + 0.018), V(XO + 0.4, HY, z + 0.018));
     // lô kéo ra
     const adv = f > 0.05 && f < 0.25 && !stopped ? 1 : 0;
@@ -1111,7 +1207,7 @@ function drawMachine(dt) {
     // dây rơi xuống thùng
     const cutK = stage === S_CUT ? seg(u, 0.5, 0.62) : 0;
     o.mOut.visible = stage >= 1 && stage <= S_CUT && cutK < 1;
-    if (o.mOut.visible) { o.rOut.step([V(XO + 0.35, HY, z), V(XBIN - 1.5 + o.li * 1.2, heapTop + 0.2, z * 0.5)], 0.25, sl, 8, G * 0.3, 0); updRope(o.mOut, o.rOut.p); }
+    if (o.mOut.visible) { if (SC.ropeCut && o.li === SC.ropeCut - 1) o.mOut.visible = false; else { o.rOut.step([V(XO + 0.35, HY, z), V(XBIN - 1.5 + o.li * 1.2, heapTop + 0.2, z * 0.5)], 0.25 * SC.ropeSlack, sl, 8, G * 0.3, 0); onChute(o.rOut.p); updRope(o.mOut, o.rOut.p); } }
     o.beam.material.color.setHex(f < 0.55 && (lc % 1) > 0.05 && (lc % 1) < 0.35 ? 0xffffff : 0xff2020);
     glow(o.wheel, RUNNING() && !stopped && f < 0.55); glow(o.drive, pull !== 0); glow(o.strip, f > 0.7 && f < 0.8); glow(o.out, adv > 0);
   }
@@ -1140,6 +1236,7 @@ function drawMachine(dt) {
   return { c, f, A, u, stopped, fill, meshes, leads };
 }
 let pdtG = 1 / 60;
+const SC = { netSlack: 1, netBias: 0, ropeSlack: 1, ropeCut: 0 }; // kịch bản thử: lưới rủ thêm, lưới lệch, dây chùng, dây đứt
 
 /* ---------- Mỗi khung hình ---------- */
 /* Đồng bộ lời và máy: khi đang đọc câu của một bước, máy dừng ở cuối bước đó chờ đọc xong (tối đa 12 giây).
@@ -1155,9 +1252,9 @@ function phaseEnd(st, f, u) {
 function holdMachine() {
   if (vHold && (vHold.st !== stage || clock > vHold.until || !speaking())) vHold = null;
   if (vHold) { if (vHold.mt !== undefined) mt = Math.min(mt, vHold.mt); if (vHold.t !== undefined) t = Math.min(t, vHold.t); return; }
-  if (PU[stage] && speaking()) { // giai đoạn theo thời gian: chờ ở ranh giới bước chưa đọc
+  if (PU[stage] && speaking() && speed < 2) { // giai đoạn theo thời gian: chờ ở ranh giới bước chưa đọc
     const u = t / ST[stage].dur, e = PU[stage].find(x => u < x + 1e-6);
-    if (e !== undefined && e < 1 && (gateT.st !== stage || gateT.e !== e)) gateT = { st: stage, e, until: clock + 12 };
+    if (e !== undefined && e < 1 && (gateT.st !== stage || gateT.e !== e)) gateT = { st: stage, e, until: clock + 12 / speed };
     if (e !== undefined && e < 1 && clock < gateT.until) t = Math.min(t, e * ST[stage].dur);
   }
 }
@@ -1166,9 +1263,9 @@ function update(dt) {
   clock += dt;
   const sp = playing ? dt * speed : 0; pdtG = playing ? Math.min(dt * Math.max(speed, 0.25), 1 / 30) : 0;
   if (playing) {
-    stepMachine(sp); t += sp; holdMachine();
+    stepMachine(sp); t += sp; if (!ff) holdMachine();
     if (t >= ST[stage].dur) {
-      if ($('auto').checked && stage < ST.length - 1) { if (!speaking() || t > ST[stage].dur + 25) goStage(stage + 1); }
+      if ($('auto').checked && stage < ST.length - 1) { if (ff) t = ST[stage].dur; else if (!speaking() || t > ST[stage].dur + 25 / speed) goStage(stage + 1); }
       else { t = ST[stage].dur; playing = false; }
     }
   }
@@ -1176,13 +1273,15 @@ function update(dt) {
   // giai đoạn nạp: cuộn lưới lăn vào giá
   netRoll.position.x = stage === 0 ? lerp(XR - 9, XR, seg(u, 0, 0.3)) : XR;
   const S = drawMachine(dt);
-  lastS = S; sfxFrame(S, dt);
+  lastS = S; if (!ff) sfxFrame(S, dt);
   webL.visible = stage !== S_NET && (stage > 0 || u > 0.3);
   if (webL.visible) updWeb(Math.max(pdtG, 1 / 120), S.f > 0.05 && S.f < 0.25 && !S.stopped && RUNNING() ? 1 : 0);
+  // cảm biến kẹt: thân lưới trĩu xuống chạm tia quang dọc đáy máng → máy dừng ngay
+  if (webL.visible && netLow > 0 && playing && !ff && stage >= 1 && stage <= 3) { playing = false; jamN++; pauseVoice(true); say('Cảm biến báo lưới trĩu xuống đáy máng, có chỗ kẹt hoặc lưới quá chùng. Máy dừng. Gỡ lưới, căng lại, rồi bấm Chạy.', true); }
   heap.visible = stage >= 1 && stage <= S_CUT;
   if (stage === S_NET) updateCloth(u, Math.max(pdtG, 1 / 120)); else { eBars.count = 0; floatRope.visible = leadRope.visible = water.visible = eRoll.visible = false; for (let k = 0; k < NF; k++) { HM.makeScale(0, 0, 0); floatI.setMatrixAt(k, HM); leadI.setMatrixAt(k, HM); } floatI.instanceMatrix.needsUpdate = leadI.instanceMatrix.needsUpdate = true; }
   // camera bay, bóng đổ theo chỗ đang xem
-  if (fly) { fly.k = Math.min(1, fly.k + dt / 1.6); const e = ease(fly.k); for (const key of ['tx', 'ty', 'tz', 'r', 'az', 'el']) O[key] = lerp(fly.a[key], fly.b[key], e); if (fly.k >= 1) fly = null; }
+  if (fly && !ff) { fly.k = Math.min(1, fly.k + dt / 1.6); const e = ease(fly.k); for (const key of ['tx', 'ty', 'tz', 'r', 'az', 'el']) O[key] = lerp(fly.a[key], fly.b[key], e); if (fly.k >= 1) fly = null; }
   sun.target.position.set(O.tx, 0, O.tz); sun.position.set(O.tx + 14, 30, O.tz + 18);
   const sc = cl(O.r * 0.7, 4, 30); Object.assign(sun.shadow.camera, { left: -sc, right: sc, top: sc, bottom: -sc }); sun.shadow.camera.updateProjectionMatrix();
   // dòng trạng thái và lời thuyết minh từng bước
@@ -1192,9 +1291,10 @@ function update(dt) {
   if (stage === S_ERR) msg = u < 0.2 ? 'Máy đang chạy, tháp đèn xanh.' : u < 0.45 ? 'Cảm biến mức báo nồi rung hết chì. Không có viên nào xuống hàm, máy dừng, đèn đỏ.' : u < 0.72 ? 'Người đổ thêm chì vào nồi rung.' : 'Bấm chạy lại, máy kẹp tiếp đúng vị trí còn thiếu.';
   if (stage === S_CUT) msg = u < 0.4 ? 'Sắp đủ chiều dài đặt trước, tháp đèn vàng.' : u < 0.5 ? 'Đủ chiều dài, máy dừng ở cuối chu kỳ.' : u < 0.66 ? 'Dao nhiệt hạ xuống cắt hai dây, hàn kín đầu dây.' : 'Tấm lưới thành phẩm nằm trong thùng, đẩy đi đóng kiện.';
   $('ph').textContent = msg;
-  if (msg) { const key = stage + '|' + msg; if (!spoken.has(key) && !speaking()) { spoken.add(key); say(msg); const pe = phaseEnd(stage, f, u); if (pe) vHold = Object.assign({ st: stage, until: clock + 12 }, pe); } }
+  if (ff) return;
+  if (msg) { const key = stage + '|' + msg; if (!spoken.has(key) && !speaking()) { spoken.add(key); say(msg); const pe = phaseEnd(stage, f, u); if (pe && speed < 2) vHold = Object.assign({ st: stage, until: clock + 12 / speed }, pe); } }
   else if (!speaking()) vHold = null;
-  $('play').textContent = playing ? '⏸ Dừng' : '▶ Chạy';
+  updCtl(u);
   $('info').textContent = stage >= 1 && stage <= S_CUT ? 'Đã luồn ' + S.meshes + ' mắt · ' + (S.A * 0.1).toFixed(2) + ' m dây · ' + S.leads + ' viên chì' : 'Giai đoạn ' + (stage + 1) + '/' + ST.length;
 }
 
@@ -1240,20 +1340,75 @@ $('pc').addEventListener('click', () => showPart(null));
 /* ---------- Giao diện gọn ---------- */
 $('stages').innerHTML = ST.map((s, i) => `<option value="${i}">${i + 1}. ${s.n}</option>`).join('');
 $('stages').addEventListener('change', e => { goStage(+e.target.value); playing = true; });
-$('play').addEventListener('click', () => { if (!playing && t >= ST[stage].dur && stage === ST.length - 1) { t = 0; cloth.ok = false; } playing = !playing; pauseVoice(!playing); });
+function togglePlay() {
+  if (!playing && t >= ST[stage].dur) { // đã hết giai đoạn: chạy giai đoạn sau, hết cả quy trình thì chạy lại từ đầu
+    if (stage < ST.length - 1) { goStage(stage + 1); playing = true; return; }
+    goStage(0); playing = true; return;
+  }
+  playing = !playing; pauseVoice(!playing); updCtl();
+}
+$('play').addEventListener('click', togglePlay);
 $('ns').addEventListener('click', () => { goStage(Math.min(ST.length - 1, stage + 1)); playing = true; });
 $('ps').addEventListener('click', () => { goStage(Math.max(0, stage - 1)); playing = true; });
-$('spd').addEventListener('input', e => { speed = +e.target.value; $('spdv').textContent = speed + '×'; });
+const SPEEDS = [0.5, 1, 2, 4];
+function setSpeed(v) { speed = SPEEDS.includes(+v) ? +v : 1; $('spd').value = String(speed); applyVoice(); if (speed >= 2) { vHold = null; gateT = { st: -1, e: -1, until: 0 }; } updCtl(); }
+for (const ev of ['input', 'change']) $('spd').addEventListener(ev, e => setSpeed(e.target.value));
+const pct = v => Math.round(v * 100) + '%';
+$('vv').addEventListener('input', e => { voiceVol = +e.target.value; applyVoice(); updCtl(); });
+$('sv').addEventListener('input', e => { sfxVol = +e.target.value; if (sfx) sfx.setVol(sfxVol); updCtl(); });
+$('vr').addEventListener('change', e => { rate = +e.target.value; applyVoice(); updCtl(); });
+$('auto').addEventListener('change', () => updCtl());
+$('cam').addEventListener('click', () => { flyTo(stage); });
+$('set').addEventListener('click', () => { const p = $('setp'); p.hidden = !p.hidden; $('set').setAttribute('aria-expanded', String(!p.hidden)); });
+// thanh tiến độ: bấm hoặc kéo để tua trong giai đoạn đang xem
+let ff = false;
+function seekTo(fr) {
+  const dur = ST[stage].dur, target = cl(fr, 0, 1) * Math.min(dur - 0.05, dur);
+  const wasPlaying = playing, sp0 = speed;
+  stopVoice(); vHold = null;
+  if (target < t) { const keepT = O && { ...O }; goStage(stage, true); }
+  ff = true; playing = true; speed = 3;
+  let n = 0; while (t < target - 1e-6 && n++ < 4000) { const step = Math.min(1 / 30, (target - t) / speed); update(step); }
+  ff = false; speed = sp0; playing = wasPlaying; prevMt = mt; vHold = null; gateT = { st: -1, e: -1, until: 0 };
+  spoken.clear(); updCtl();
+}
+{ const pb = $('prog'); let drag = false;
+  const at = e => { const r = pb.getBoundingClientRect(); return (e.clientX - r.left) / Math.max(1, r.width); };
+  pb.addEventListener('pointerdown', e => { drag = true; try { pb.setPointerCapture(e.pointerId); } catch (x) { } seekTo(at(e)); });
+  pb.addEventListener('pointermove', e => { if (drag && e.buttons) seekTo(at(e)); });
+  pb.addEventListener('pointerup', () => { drag = false; });
+  pb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); seekTo(t / ST[stage].dur + (e.key === 'ArrowRight' ? 0.1 : -0.1)); } }); }
+// phím tắt
+addEventListener('keydown', e => {
+  const tg = e.target, tag = tg && tg.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ' || e.code === 'Space') { if (tag === 'BUTTON') return; e.preventDefault(); togglePlay(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); $('ns').click(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); $('ps').click(); }
+  else if (e.key === '+' || e.key === '=') setSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(speed) + 1)]);
+  else if (e.key === '-' || e.key === '_') setSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(speed) - 1)]);
+  else if (e.key === 'Escape') { $('setp').hidden = true; $('set').setAttribute('aria-expanded', 'false'); }
+});
+// hiển thị giá trị hiện tại của mọi điều khiển
+let ctlKey = '';
+function updCtl(u) {
+  if (u === undefined) u = cl(t / ST[stage].dur, 0, 1);
+  const k = [playing, speed, Math.round(u * 200), voiceVol, sfxVol, rate, stage].join('|'); if (k === ctlKey) return; ctlKey = k;
+  $('play').textContent = playing ? '⏸ Dừng' : '▶ Chạy'; $('play').setAttribute('aria-pressed', String(playing));
+  $('progf').style.width = (u * 100).toFixed(1) + '%'; $('progt').textContent = Math.round(u * 100) + '%'; $('prog').setAttribute('aria-valuenow', String(Math.round(u * 100)));
+  if ($('spd').value !== String(speed)) $('spd').value = String(speed);
+  $('vvv').textContent = pct(voiceVol); $('svv').textContent = pct(sfxVol); $('vrv').textContent = voiceRate().toFixed(2).replace('.', ',') + '×';
+}
 
-function goStage(i) {
+function goStage(i, quiet) {
   stage = i; t = 0;
   if (i === 0) mt = 0; else if (i <= 3) mt = Math.max(mt, 3 * TCY); else if (i === S_ERR) mt = Math.ceil(mt / TCY) * TCY;
   errStop = null; cutStop = null;
   if (i === S_NET) cloth.ok = false;
   for (const o of lines) { o.rA.ok = o.rB.ok = o.rOut.ok = false; }
-  spoken.clear(); flyTo(i); showPart(null);
+  spoken.clear(); if (!quiet) { flyTo(i); showPart(null); }
   $('st').textContent = (i + 1) + '. ' + ST[i].n; $('sd').textContent = ST[i].d; $('stages').value = String(i);
-  subHold = 0; vHold = null; gateT = { st: -1, e: -1, until: 0 }; say(ST[i].n + '. ' + ST[i].d, true);
+  subHold = 0; vHold = null; gateT = { st: -1, e: -1, until: 0 }; if (!quiet) say(ST[i].n + '. ' + ST[i].d, true);
   try { history.replaceState(null, '', '#gd-' + (i + 1)); } catch (e) { }
 }
 
@@ -1282,10 +1437,14 @@ resize(); requestAnimationFrame(loop);
 /* Móc kiểm thử (đọc trạng thái, không phát âm thanh) */
 window.__sim = {
   go: goStage,
+  step(sec) { const n = Math.ceil(sec * 30); for (let i = 0; i < n; i++) update(1 / 30); },
   adv(sec) { const n = Math.ceil(sec * 30); for (let i = 0; i < n; i++) update(1 / 30); render(); },
-  info: () => ({ stage, t, mt, playing, ph: $('ph').textContent, sub: $('sub').textContent, info: $('info').textContent, rings: lines.map(o => o.rings.count), leads: leadsI.count, labels: labels.filter(l => l.el.style.display === 'block').map(l => l.el.textContent) }),
+  info: () => ({ jam: jamN, netLow, stage, t, mt, playing, ph: $('ph').textContent, sub: $('sub').textContent, info: $('info').textContent, rings: lines.map(o => o.rings.count), leads: leadsI.count, labels: labels.filter(l => l.el.style.display === 'block').map(l => l.el.textContent) }),
   finite() { const bad = []; const chk = (n, a) => { for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i]) || Math.abs(a[i]) > 500) { bad.push(n); return; } }; chk('web', web.p); chk('cloth', cloth.p); lines.forEach((o, i) => { chk('rA' + i, o.rA.p); chk('rB' + i, o.rB.p); chk('rOut' + i, o.rOut.p); }); return bad; },
   pick: pickAt, parts: () => Object.keys(INFO).length, said: () => saidLog.slice(), voice: () => ({ voiceOn, unlocked, vi: !!viVoice, engine, online, auBusy, q: auQ.length, src: AU.src, gen: vgen, hold: vHold, speaking: speaking(), paused: vPaused }), chunks, sfxOffline, sfx: () => sfx ? { on: sfxOn, vol: sfxVol, state: sfx.ctx.state, n: sfx.log.length } : null,
+  ctl: () => ({ speed, voiceRate: voiceRate(), voiceVol, auVol: AU.volume, auRate: AU.playbackRate, sfxVol, sfxGain: sfx && sfx.master ? sfx.master.gain.value : null, rate, auto: $('auto').checked, prog: $('progf').style.width, progt: $('progt').textContent, spdv: $('spd').value, vvv: $('vvv').textContent, svv: $('svv').textContent, vrv: $('vrv').textContent, play: $('play').textContent, setOpen: !$('setp').hidden, fly: !!fly }),
+  dbg: () => ({ scene, INFO, web, lines, CNC, CNR, T, CH, setSpeedRaw: v => { speed = v; } }),
+  seek: seekTo, setSC: o => { Object.assign(SC, o); web.ok = false; }, SC: () => ({ ...SC }),
   stats: () => { render(); const i = renderer.info; return { calls: i.render.calls, tris: i.render.triangles, geos: i.memory.geometries, tex: i.memory.textures, meshes: (() => { let n = 0; scene.traverse(o => { if (o.isMesh && o.visible) n++; }); return n; })() }; },
   cam: () => ({ ...O }), center: (x, y, z) => { const v = V(x, y, z).project(cam); const r = cvs.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }
 };
