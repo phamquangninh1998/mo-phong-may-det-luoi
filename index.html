@@ -20,6 +20,22 @@ body{display:flex;flex-direction:column;height:100dvh}
 .lab{position:absolute;left:0;top:0;padding:2px 7px;border-radius:6px;background:#0b2a4ad9;color:#fff;font-size:12px;white-space:nowrap;pointer-events:none;transform:translate(-50%,-130%);border:1px solid #ffffff40}
 #sub{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(860px,calc(100% - 20px));padding:7px 12px;border-radius:10px;background:#000000b0;color:#fff;font-size:clamp(14px,1.9vw,17px);line-height:1.4;text-align:center;pointer-events:none}
 #sub:empty{display:none}
+#rm{position:absolute;left:12px;top:calc(8px + 4.2em);width:min(250px,46vw);padding:7px 10px 8px;border-radius:10px;background:#0b1626d9;border:1px solid #2a3a52;font-size:12px;line-height:1.5;pointer-events:none;box-shadow:0 4px 16px #0006}
+#rm[hidden]{display:none}#rm h2{margin:0 0 3px;font-size:12px;color:#8fd3ff;font-weight:700;letter-spacing:.02em}
+#rm div{display:flex;justify-content:space-between;gap:8px}#rm i{font-style:normal;color:#9fb6d3}#rm b{font-weight:700;color:#fff;font-variant-numeric:tabular-nums;text-align:right}
+#rm .bar{height:4px;margin-top:5px;background:#ffffff1f;border-radius:3px;overflow:hidden;display:block}#rmBar{display:block;height:100%;width:0;background:#18c040;transition:width .3s}
+#rm.err{border-color:#e01818}#rm.err #rmBar{background:#e01818}
+#rm small{display:block;margin-top:3px;color:#7f93ad;font-size:10.5px;line-height:1.3}
+#flt{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:6;width:min(440px,calc(100% - 20px));background:#1a0b0ef2;border:2px solid #e01818;border-radius:14px;padding:12px 14px;box-shadow:0 10px 40px #000c;animation:fin .25s ease-out}
+#flt[hidden]{display:none}#flt b{display:block;color:#ff6b6b;font-size:17px;margin-bottom:6px}
+#flt p{margin:0 0 8px;font-size:14px}#flt p em{font-style:normal;font-weight:700;color:#ffd24a}
+#flt button{background:#18c040;border-color:#18c040;color:#04140a;width:100%}
+@keyframes fin{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translateX(-50%)}}
+#fade{position:absolute;inset:0;background:#0c1a2c;opacity:0;pointer-events:none;transition:opacity .35s ease}
+#fade.on{opacity:.55;transition:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#00000059 100%)}
+#setp .fb{display:grid;grid-template-columns:1fr 1fr;gap:6px}#setp .fb button{min-height:36px;font-size:13px;background:#3a1418;border-color:#7a2a30}
+#setp h3{margin:2px 0 0;font-size:13px;color:#ff9b9b}
 #vstart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;font-size:clamp(18px,3vw,24px);font-weight:700;padding:16px 26px;border-radius:16px;background:var(--acc);border:2px solid #fff;color:#fff;box-shadow:0 8px 30px #000a;cursor:pointer;min-height:auto}
 #vstart small{display:block;font-weight:400;font-size:.6em;opacity:.9;margin-top:4px}
 #part{position:absolute;right:10px;top:50px;width:min(330px,calc(100% - 20px));background:#0b1626ee;border:1px solid #ffc40080;border-radius:12px;padding:9px 12px;box-shadow:0 6px 20px #0008}
@@ -49,13 +65,17 @@ input[type=range]{width:80px;accent-color:var(--acc)}
 #setp .ck{justify-content:flex-start}#setp .ck input{width:22px;height:22px;accent-color:var(--acc)}
 #setp .kb{margin:0;font-size:12px;color:#9fb6d3}
 #set[aria-expanded=true]{background:#2a3a52}
-@media(max-width:700px){.lb,.sm b{display:none}#setp .kb{display:none}#ctl{flex-wrap:wrap;justify-content:center;gap:5px;overflow-x:visible}#setp{bottom:calc(112px + env(safe-area-inset-bottom))}button.big{min-width:64px}select{max-width:27vw}button,select{padding:0 8px}.pb span{display:none}.pb{text-align:center}#tip{display:none}#hud{right:10px}#info{top:auto;bottom:calc(10px + 5.2em);right:10px}.sm b{display:none}}
+@media(max-height:520px){#rm{width:180px;font-size:10.5px;line-height:1.35;padding:4px 7px;top:calc(6px + 3.2em)}#rm small,#rm h2{display:none}#flt{top:4%;padding:8px 10px}#flt p{font-size:12.5px;margin-bottom:5px}}
+@media(max-width:700px){#rm{width:190px;font-size:11px;padding:5px 8px;top:calc(8px + 3.6em)}#rm small{display:none}#flt{top:6%}.lb,.sm b{display:none}#setp .kb{display:none}#ctl{flex-wrap:wrap;justify-content:center;gap:5px;overflow-x:visible}#setp{bottom:calc(112px + env(safe-area-inset-bottom))}button.big{min-width:64px}select{max-width:27vw}button,select{padding:0 8px}.pb span{display:none}.pb{text-align:center}#tip{display:none}#hud{right:10px}#info{top:auto;bottom:calc(10px + 5.2em);right:10px}.sm b{display:none}}
 </style>
 </head>
 <body>
 <div id="view">
 <div id="hud"><h1 id="st">Mô phỏng 3D máy luồn giềng, kẹp chì</h1><div id="ph"></div></div>
+<div id="vig"></div><div id="fade"></div>
 <div id="info"></div>
+<div id="rm" hidden><h2>MÁY THẬT (quy đổi)</h2><div><i>Mẻ trên kim (150 mắt)</i><b id="rmMe"></b></div><div><i>Mắt đã luồn</i><b id="rmMat"></b></div><div><i>Giềng đã ra</i><b id="rmM"></b></div><div><i>Chì đã kẹp</i><b id="rmChi"></b></div><div><i>Thời gian</i><b id="rmT"></b></div><span class="bar"><span id="rmBar"></span></span><small>Mô phỏng chạy chậm khoảng 3 lần để dễ nhìn; số liệu tính theo nhịp máy thật, cả tấm khoảng 23 phút máy chạy.</small></div>
+<div id="flt" hidden role="alertdialog" aria-labelledby="fltT"><b id="fltT"></b><p><em>Máy tự làm:</em> <span id="fltM"></span></p><p><em>Người vận hành:</em> <span id="fltN"></span></p><button id="fltR">✔ Đã xử lý, chạy lại</button></div>
 <div id="tip">Bấm vào chi tiết máy để nghe tên và chức năng · Kéo để xoay · Lăn hoặc chụm hai ngón để phóng to</div>
 <div id="part" hidden><b id="pn"></b><p id="pf"></p><button id="pc">Đóng</button></div>
 <div id="sub"></div>
@@ -78,6 +98,8 @@ input[type=range]{width:80px;accent-color:var(--acc)}
 <label>Âm lượng tiếng máy <input id="sv" type="range" min="0" max="1" step="0.05" value="0.6"><span id="svv">60%</span></label>
 <label>Tốc độ đọc <select id="vr"><option value="0.8">chậm</option><option value="1" selected>vừa</option><option value="1.25">nhanh</option></select><span id="vrv">1,00×</span></label>
 <label class="ck"><input id="auto" type="checkbox" checked> Tự chuyển sang giai đoạn sau</label>
+<h3>Giả lập sự cố (xem máy dừng và xử lý)</h3>
+<div class="fb"><button data-flt="het">Hết dây</button><button data-flt="dut">Đứt dây</button><button data-flt="chi">Hết chì</button><button data-flt="ket">Lưới kẹt</button></div>
 <p class="kb">Phím tắt: cách = chạy/dừng · ← → = giai đoạn · + − = tốc độ</p>
 <p id="sd" hidden></p>
 </div>
@@ -94,7 +116,7 @@ const view = $('view');
 const ST = [
   { n: 'Nạp lưới và dây', d: 'Cuộn lưới trắng mua sẵn được đặt lên giá xả có phanh. Lưới cao 70 cm, mắt 1,5 cm: mép trên và mép dưới đưa vào hai đường chạy song song, thân lưới võng ở giữa. Dây đã cắt sẵn đúng chiều dài, đầu dây lắp vào kim luồn; đường chân chì dùng 2 dây sợi 12 chạy song song. Chì kẹp đổ vào nồi rung.', dur: 16, cam: [-12, 9, 0, 42, 0.55, 0.28] },
   { n: 'Bánh kim gom mắt lên kim', d: 'Bánh kim quay từng bước, mỗi bước gắp một mắt biên, ép qua mũi kim luồn. Cảm biến quang đếm từng mắt; nếu bỏ sót mắt thì máy dừng. Mắt trượt dọc kim, xếp thành một mẻ 12 mắt.', dur: 18, cam: [-15.6, 12, 1.5, 4.2, 0.95, 0.3] },
-  { n: 'Tời kéo dây qua mẻ mắt', d: 'Mô phỏng vẽ mẻ 12 mắt cho dễ nhìn, máy thật gom khoảng 360 mắt mỗi mẻ. Kim đủ mẻ thì tời kéo đầu dây, cả phần dây còn lại chạy qua mẻ mắt đó. Các mắt rời kim, nằm trên dây, cách nhau khoảng 7,5 mm, tức 12 mắt trên 9 cm dây. Bộ mã hóa trên tời đo mét dây.', dur: 18, cam: [-3.4, 9.2, 1.5, 10, 0.8, 0.22] },
+  { n: 'Tời kéo dây qua mẻ mắt', d: 'Mô phỏng vẽ mẻ 12 mắt cho dễ nhìn, máy thật gom 150 mắt mỗi mẻ trên kim dài 0,55 m. Kim đủ mẻ thì tời kéo đầu dây, cả phần dây còn lại chạy qua mẻ mắt đó. Các mắt rời kim, nằm trên dây, cách nhau khoảng 7,5 mm, tức 12 mắt trên 9 cm dây. Bộ mã hóa trên tời đo mét dây.', dur: 18, cam: [-3.4, 9.2, 1.5, 10, 0.8, 0.22] },
   { n: 'Kẹp chì tự động', d: 'Nồi rung xếp chì kẹp thành hàng, máng dẫn đưa từng viên xuống hàm kẹp. Cứ 12 mắt, tức khoảng 9 cm dây, xy lanh khí nén ép hàm, viên chì nhỏ (65 viên một lạng) kẹp chặt cả 2 dây chân chì.', dur: 18, cam: [4.2, 12.5, 1.6, 4.5, 1.25, 0.18] },
   { n: 'Cả máy chạy', d: 'Hai đường chạy cùng lúc: dây trên và 2 dây chân chì. Lô kéo ra kéo lưới đã luồn, xếp xuống thùng hứng. PLC đếm mắt, đo mét, đếm số viên chì. Một người trông được nhiều máy.', dur: 24, cam: [-3, 9, 0, 46, 0.62, 0.24] },
   { n: 'Hết chì: máy tự dừng', d: 'Cảm biến mức trong nồi rung báo sắp hết chì; đến lúc không còn viên nào xuống hàm kẹp, máy dừng ngay, tháp đèn đỏ. Người đổ thêm chì rồi bấm chạy lại, máy kẹp bù đúng vị trí còn thiếu.', dur: 22, cam: [3, 12, 3, 14, 0.75, 0.3] },
@@ -454,7 +476,7 @@ function lsEnd(o) { o.geometry.setDrawRange(0, o.userData.k * 2); o.geometry.att
    Hai đường chạy song song: A (dây trên, z = -1,5) và B (dây chì, z = +1,5), cao 1.200 mm.
    ===================================================== */
 const HY = 12, ZA = -1.5, ZB = 1.5, LZ = [ZA, ZB];
-const XR = -27, XT = -15.5, XK = -4.5, XW = -15.0, WR = 0.9, XJ = 4, XO = 11, XBIN = 18.5;
+const XR = -27, XT = -15.5, XK = -10, XW = -15.0, WR = 0.9, XJ = 4, XO = 11, XBIN = 18.5;
 const NB = 12, SPC = 0.075, BATCH = NB * SPC, TCY = 7; // 12 mắt mỗi mẻ (= 1 viên chì), 7,5 mm dây mỗi mắt, 7 giây mỗi chu kỳ mô phỏng
 const lerpV = (a, b, k) => a.clone().lerp(b, k);
 let glowT = {};
@@ -550,13 +572,13 @@ const lines = LZ.map((z, li) => {
     for (let k = 0; k < 20; k++) { const a = (k + 0.5) / 20 * TAU, ca = Math.cos(a), sa = Math.sin(a);
       rod(V(ca * (WR - 0.05), sa * (WR - 0.05), 0), V(ca * (WR + 0.17), sa * (WR + 0.17), 0), 0.012, M.steel, o.wheel);
       const tp = new T.Mesh(new T.ConeGeometry(0.012, 0.06, 8), M.steel); tp.position.set(ca * (WR + 0.2), sa * (WR + 0.2), 0); tp.rotation.z = a - Math.PI / 2; add(tp, o.wheel); } }
-  part(o.wheel, 'Bánh kim tách mắt', 'Đĩa thép tôi Ø180 có 20 kim mảnh Ø1,5 cắm trên đỉnh răng, bắt vào moay-ơ bằng 4 vít; servo quay từng bước bằng đúng một mắt; mỗi bước gắp một mắt biên đưa qua mũi kim luồn.');
+  part(o.wheel, 'Bánh kim tách mắt', 'Đĩa nhôm 6061 anod cứng Ø224 dày 10 (bản vẽ BK-01), 20 răng chẻ đôi ôm kim (khe 7 mm), đầu răng bo tròn để không rách mắt, bắt vào trục Ø14 có then; servo quay từng bước bằng đúng một mắt; mỗi bước gắp một mắt biên đưa qua mũi kim luồn.');
   { const g = new T.Group(); scene.add(g);
     const m = motorGroup(0.7, 1.1); g.add(m); alignZ(m, V(XW, HY - WR, z + d * 0.42), V(XW, HY - WR, z)); m.rotation.z += 0.0;
     const pl = rplate(0.7, 3.6, 0.08, 0.06, M.paint); pl.position.set(XW - 0.15, 14.2 - 1.8 - 0.25, z + d * 0.5); add(pl, g);
     for (const y of [HY - WR - 0.25, HY - WR + 0.25]) for (const x of [XW - 0.4, XW + 0.1]) bolt(V(x, y, z + d * 0.55), V(0, 0, d), 0.7);
     rbox(0.7, 0.1, 0.6, M.paint, XW - 0.15, 14.2 - 0.25, z + d * 0.5 - d * 0.0, g, 0.02).rotation.x = -Math.PI / 2;
-    part(g, 'Động cơ servo bánh kim', 'Servo 400 W có cánh tản nhiệt, gắn mặt bích lên tấm đỡ treo từ xà trên; quay bánh kim theo bước mắt đặt trên màn hình, đổi cỡ mắt không phải thay đĩa.'); }
+    part(g, 'Động cơ servo bánh kim', 'Servo 100 W qua hộp số hành tinh 1:10 (30 vòng/phút, 10 mắt/giây), gắn mặt bích lên tấm đỡ treo từ xà trên; quay bánh kim theo bước mắt đặt trên màn hình, đổi cỡ mắt không phải thay đĩa.'); }
   // kim luồn (ống rỗng)
   o.needle = new T.Group(); scene.add(o.needle);
   { rod(V(XT + 0.35, HY, z), V(XK, HY, z), 0.03, M.chrome, o.needle);
@@ -568,7 +590,7 @@ const lines = LZ.map((z, li) => {
     for (const dz of [-0.17, 0.17]) bolt(V(XK + 0.28, HY + 0.33, z + dz), V(0, 1, 0), 0.8);
     htube(V(XK + 0.25, HY + 0.32, z), V(XK + 0.25, 14.2 - 0.22, z), 0.3, M.paint, o.needle);
     weld(V(XK + 0.25, 14.2 - 0.24, z), V(0, 1, 0), 0.3, o.needle); }
-  part(o.needle, 'Kim luồn (ống rỗng Ø6)', 'Ống inox Ø6/Ø4 dài 1.100 mm, mũi côn mài bóng, chỉ giữ ở đuôi bằng khối kẹp nhôm; vừa lọt mắt 1,5 cm, lòng ống chứa được 2 dây sợi 12. Mắt lưới xếp quanh ống thành mẻ; dây giềng chạy trong lòng ống khi tời kéo.');
+  part(o.needle, 'Kim luồn (ống rỗng Ø6)', 'Ống inox 304 Ø6×0,7 (lòng Ø4,6) dài 550 mm (đoạn chứa mắt 450 mm, khoảng 150 mắt), mũi côn mài bóng, chỉ giữ ở đuôi bằng khối kẹp nhôm; vừa lọt mắt 1,5 cm, lòng ống chứa được 2 dây sợi 12. Mắt lưới xếp quanh ống thành mẻ; dây giềng chạy trong lòng ống khi tời kéo.');
   // tấm gạt mẻ (chuyển động) + xy lanh đẩy (đứng yên)
   o.strip = new T.Group(); scene.add(o.strip);
   { const pl = plateHoles(0.6, 0.7, 0.06, [[0, -0.1, 0.045]], M.paint2, o.strip); pl.rotation.y = Math.PI / 2; pl.position.y = 0.1;
@@ -577,7 +599,7 @@ const lines = LZ.map((z, li) => {
   part(o.strip, 'Tấm gạt mẻ', 'Tấm thép có lỗ ôm kim, bắt vào cần xy lanh: đẩy cả mẻ mắt rời đuôi kim, sang nằm trên dây giềng.');
   { const g = new T.Group(); scene.add(g); const b = pneuBody(2.9, 0.3, g, { hx: -0.4 }); alignZ(b, V(XK - 1.5, HY + 0.55, z), V(XK - 4.4, HY + 0.55, z));
     for (const x of [XK - 1.7, XK - 4.2]) { htube(V(x, HY + 0.75, z), V(x, 14.2 - 0.22, z), 0.2, M.paint, g); }
-    part(g, 'Xy lanh tấm gạt', 'Xy lanh khí nén Ø32 hành trình 125 mm, có thanh giằng, đầu nối nhanh ống hơi; đẩy tấm gạt tới rồi rút về sau mỗi mẻ.'); }
+    part(g, 'Xy lanh tấm gạt', 'Xy lanh khí nén không cần Ø25 hành trình 500 mm, đầu nối nhanh ống hơi; đẩy tấm gạt dọc kim, gạt cả mẻ 150 mắt rời đuôi kim rồi rút về.'); }
   // tời hai chiều phía trước mũi kim
   o.drive = new T.Group(); o.drive.position.set(XT - 1.0, HY, z); scene.add(o.drive);
   { o.drive.userData.r = rollerPair(0.22, 0.25, 0.24, o.drive, d);
@@ -715,7 +737,7 @@ const cab = new T.Group(); cab.position.set(8.5, 0, 6.2); scene.add(cab);
   for (const x of [-0.6, 0, 0.6]) { cyl(0.07, 0.15, M.black, x, 3.95, 0, null, cab, 6); }
   hose([V(-0.6, 3.9, 0), V(-0.6, 0.6, -0.3), V(-0.9, 0.1, -1.2), V(-1.5, 0.1, -6), V(-1.5, 0.1, -10.3), V(-1.5, 0.8, -10.7), V(-1.5, 7, -10.7), V(-1.5, 14.3, -10.7), V(-1.5, 14.75, -10.0)], 0.05, M.cableK, cab);
   hose([V(0.6, 3.9, 0), V(0.4, 0.6, -0.4), V(-0.6, 0.1, -1.2), V(-2.4, 0.1, -1.7), V(-2.95, 0.4, -1.7), V(-2.95, 9.6, -1.7), V(-2.6, 10.1, -1.75)], 0.05, M.cableK, cab);
-  part(cab, 'Tủ điện + PLC', 'Tủ tôn sơn tĩnh điện có mái che, khe thông gió, khóa cửa; trong có PLC, 4 bộ điều khiển servo, van khí nén. Mặt trước: màn hình cảm ứng 7 inch, nút chạy xanh, dừng đỏ, đặt lại vàng, công tắc chìa khóa, nút dừng khẩn. Đặt cỡ mắt, hệ số rút gọn, bước chì, chiều dài tấm; xem số mắt, mét dây, số viên chì, lỗi.'); }
+  part(cab, 'Tủ điện + PLC', 'Tủ tôn sơn tĩnh điện có mái che, khe thông gió, khóa cửa; trong có PLC Delta DVP28SV, 2 bộ điều khiển servo, biến tần lô kéo ra, rơ le an toàn, nguồn 24 V. Mặt trước: màn hình cảm ứng 7 inch, nút chạy xanh, dừng đỏ, đặt lại vàng, công tắc chìa khóa, nút dừng khẩn. Đặt cỡ mắt, hệ số rút gọn, bước chì, chiều dài tấm; xem số mắt, mét dây, số viên chì, lỗi.'); }
 const tower = new T.Group(); tower.position.set(8.5, 9.1, 6.2); scene.add(tower);
 cyl(0.2, 0.08, M.black, 0, 0.04, 0, null, tower, 20); rod(V(0, 0, 0), V(0, 0.3, 0), 0.05, M.alu, tower);
 const TL = [0x18c040, 0xf0b000, 0xe01818].map((c, k) => cyl(0.15, 0.28, new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.05, roughness: 0.2, transparent: true, opacity: 0.92 }), 0, 0.45 + k * 0.32, 0, null, tower, 24));
@@ -1120,7 +1142,7 @@ function sfxFrame(S, dt) {
   const ev = playing ? sfxEvents(prevMt, mt, S, kd, speed) : [];
   if (stage !== prevStage) { ev.length = 0; prevStage = stage; if (stage === S_NET) ev.push(['splash', 0.3]); }
   if (kd > 0.85 && prevKd <= 0.85) ev.push(['knife', 0]);
-  const al = stage === S_ERR && S.stopped ? Math.floor(clock * 2) : -1; if (al >= 0 && al !== prevAl && playing) ev.push(['alarm', 0]); prevAl = al;
+  const al = (stage === S_ERR && S.stopped) || (faultOn() && clock - fault.t0 < 6) ? Math.floor(clock * 2) : -1; if (al >= 0 && al !== prevAl && playing) ev.push(['alarm', 0]); prevAl = al;
   prevMt = mt; prevKd = kd;
   const f = S.f;
   sfx.frame({ run, speed, bowl: S.fill > 0.02 && stage >= 1, pull: run ? ((f > 0.55 && f < 0.7) ? -1 : (f > 0.8 && f < 0.95) ? 1 : 0) : 0,
@@ -1172,8 +1194,8 @@ function stepMachine(sp) {
 }
 function drawMachine(dt) {
   const { c, f } = cyc_(mt), A = advAt(mt), u = cl(t / ST[stage].dur, 0, 1);
-  const stopped = (stage === S_ERR && errStop !== null && mt >= errStop - 1e-6 && u < 0.75) || (stage === S_CUT && cutStop !== null && mt >= cutStop - 1e-6) || stage === 0;
-  const fill = stage === S_ERR ? (u < 0.2 ? 1 - u / 0.2 * 0.9 : u < 0.45 ? 0.1 * (1 - seg(u, 0.2, 0.3)) : u < 0.7 ? seg(u, 0.5, 0.7) : 1) : 1;
+  const stopped = faultOn() || (stage === S_ERR && errStop !== null && mt >= errStop - 1e-6 && u < 0.75) || (stage === S_CUT && cutStop !== null && mt >= cutStop - 1e-6) || stage === 0;
+  const fill = fault && fault.k === 'chi' ? 0.02 : stage === S_ERR ? (u < 0.2 ? 1 - u / 0.2 * 0.9 : u < 0.45 ? 0.1 * (1 - seg(u, 0.2, 0.3)) : u < 0.7 ? seg(u, 0.5, 0.7) : 1) : 1;
   const hasLead = fill > 0.02;
   const lc = cl((f - 0.02) / (0.5 / NB), 0, NB), lcs = Math.floor(lc) + seg(lc % 1, 0, 0.6);
   const fA = seg(f, 0.55, 0.7) * (1 - seg(f, 0.8, 0.95)), fB = 1 - fA;
@@ -1196,7 +1218,8 @@ function drawMachine(dt) {
     // tời, sọt dây
     const pull = (f > 0.55 && f < 0.7) ? -1 : (f > 0.8 && f < 0.95) ? 1 : 0;
     o.drive.userData.r[0].rotation.z += pull * dt * 12; o.drive.userData.r[1].rotation.z -= pull * dt * 12;
-    o.basketA.userData.pile.scale.setScalar(0.15 + fA * 0.85); o.basketB.userData.pile.scale.setScalar(0.15 + fB * 0.85);
+    const hetDay = fault && fault.k === 'het' && o.li === 1 ? 0.05 : 1;
+    o.basketA.userData.pile.scale.setScalar((0.15 + fA * 0.85) * hetDay); o.basketB.userData.pile.scale.setScalar((0.15 + fB * 0.85) * hetDay);
     const sl = Math.max(pdtG, 1 / 120);
     o.rB.step([V(XK + 0.3, HY, z), V(XK + 1.6, lerp(HY - 0.1, 5.0, fB), z + Math.sign(z) * 1.6 * fB), V(XK + 2.9, HY, z)], 0.04 * SC.ropeSlack, sl, 8, G * 0.2, 0); updRope(o.mB, o.rB.p);
     o.mA.visible = fA > 0.02; if (o.mA.visible) { o.rA.step([V(XT - 0.2, HY, z), V(XT - 1.0, HY, z), V(XT - 2.2, lerp(HY - 0.5, 5.0, fA), z + Math.sign(z) * 1.8 * fA)], 0.08 * SC.ropeSlack, sl, 8, G * 0.2, 0); onAxis(o.rA.p, z); updRope(o.mA, o.rA.p); }
@@ -1229,7 +1252,7 @@ function drawMachine(dt) {
   // dao cắt
   const kd = stage === S_CUT ? seg(u, 0.45, 0.55) * (1 - seg(u, 0.65, 0.75)) : 0; knife.position.y = HY + 1.4 - kd * 1.1; knife.userData.w.material.emissiveIntensity = kd > 0.9 ? 2.5 : 0;
   // tháp đèn
-  const blink = Math.sin(clock * 10) > 0, red = stopped && stage === S_ERR, yel = (stage === S_ERR && fill < 0.35 && !red) || (stage === S_CUT && stopped);
+  const blink = Math.sin(clock * 10) > 0, red = (stopped && stage === S_ERR) || faultOn(), yel = (stage === S_ERR && fill < 0.35 && !red) || (stage === S_CUT && stopped);
   TL[0].material.emissiveIntensity = RUNNING() && !stopped ? 1.6 : 0.05; TL[1].material.emissiveIntensity = yel ? 1.6 : 0.05; TL[2].material.emissiveIntensity = red ? (blink ? 2 : 0.5) : 0.05;
   const meshes = NB * (c + (f >= 0.8 ? 1 : 0)), leads = c + (f >= 0.38 ? 1 : 0);
   lCount.el.textContent = 'Mẻ này: ' + (f < 0.7 ? Math.floor(lc) : 0) + '/' + NB + ' mắt';
@@ -1237,6 +1260,49 @@ function drawMachine(dt) {
 }
 let pdtG = 1 / 60;
 const SC = { netSlack: 1, netBias: 0, ropeSlack: 1, ropeCut: 0 }; // kịch bản thử: lưới rủ thêm, lưới lệch, dây chùng, dây đứt
+/* ---------- Số liệu quy đổi ra máy thật (theo hồ sơ chế tạo: 01-TINH-TOAN, 05-DIEN-KHI-PLC) ----------
+   Mô phỏng vẽ mẻ 12 mắt cho dễ nhìn; máy thật gom 150 mắt mỗi mẻ. Mô hình PLC chạy cả tấm 6.667 mắt hết 22,6 phút,
+   tức khoảng 0,203 giây mỗi mắt tính cả kéo dây, gạt mẻ. Mỗi mắt ra 7,65 mm giềng (51 m / 6.667 mắt). */
+const RM = { mat: 6667, me: 150, giayMat: 22.6 * 60 / 6667, mmMat: 51000 / 6667, chi: 555, dung: 0, giayDung: 0 };
+/* ---------- Giả lập sự cố: máy dừng thế nào, người xử lý thế nào (mã lỗi khớp chương trình PLC mlg2.st) ---------- */
+const FAULTS = {
+  het: { ma: 4, ten: 'Hết dây đường chân chì', cam: [-8.5, 7, 2.5, 13, 0.55, 0.28],
+    may: 'Cảm biến cuộn dây báo hết dây. Máy dừng ngay: servo tời và bánh kim đứng, lô kéo ra nhả, đèn đỏ nháy, còi kêu. Số mắt, số chì, mẻ đang dở được giữ nguyên.',
+    nguoi: 'Nối cuộn dây mới bằng nút nối dẹt (đủ nhỏ để lọt lòng kim 4,6 mm), kéo qua tời, bấm Đặt lại rồi Chạy.' },
+  dut: { ma: 4, ten: 'Đứt dây chân chì', cam: [3, 11, 2, 12, 0.6, 0.25],
+    may: 'Cần lò xo đo căng dây bật lên khi dây đứt. Máy dừng trong khoảng 0,1 giây, đèn đỏ, còi. Hàng đợi vị trí kẹp chì được giữ.',
+    nguoi: 'Tìm hai đầu dây đứt, nối nút dẹt, luồn lại qua khuyên sứ. Đứt trong lòng kim thì tháo kim luồn lại. Bấm Đặt lại, Chạy.' },
+  chi: { ma: 5, ten: 'Hết chì trong nồi rung', cam: [5.2, 13.2, 3.4, 7.5, 0.75, 0.35],
+    may: 'Cảm biến mức báo sắp hết (đèn vàng) nhưng máy vẫn chạy. Bốn giây không có viên chì ở cuối máng thì dừng, giữ hàng đợi các chỗ còn phải kẹp.',
+    nguoi: 'Đổ chì vào nồi rung (đầy 2 kg, khoảng 1.300 viên), bấm Đặt lại; máy kẹp bù đúng các chỗ còn thiếu rồi chạy tiếp.' },
+  ket: { ma: 3, ten: 'Lưới kẹt, trĩu xuống đáy máng', cam: [-4, 8.6, 0, 15, 0.45, 0.35],
+    may: 'Tia quang dọc đáy máng bị thân lưới che quá 3 giây. Máy dừng, lô kéo ra nhả, đèn đỏ, còi.',
+    nguoi: 'Ấn dừng khẩn, gỡ chỗ lưới vướng, chỉnh phanh giá xả cho lưới căng lại, nhả dừng khẩn, bấm Đặt lại, Chạy.' }
+};
+let fault = null; // { k, on, t0 }
+function faultStart(k) {
+  if (fault && fault.on) return;
+  if (!(stage >= 1 && stage <= S_RUN)) { goStage(S_RUN, true); flyTo(S_RUN); }
+  fault = { k, on: k !== 'ket', t0: clock };
+  if (k === 'ket') { SC.netSlack = 1.8; web.ok = false; playing = true; say('Giả lập lưới quá chùng: thân lưới trĩu dần xuống đáy máng.', true); return; }
+  if (k === 'het' || k === 'dut') SC.ropeCut = 2;
+  faultShow();
+}
+function faultShow() {
+  const F = FAULTS[fault.k]; fault.on = true; fault.t0 = clock; RM.dung++;
+  $('fltT').textContent = 'Lỗi ' + F.ma + ': ' + F.ten; $('fltM').textContent = F.may; $('fltN').textContent = F.nguoi; $('flt').hidden = false;
+  fly = { a: Object.assign({}, O), b: { tx: F.cam[0], ty: F.cam[1], tz: F.cam[2], r: F.cam[3], az: F.cam[4], el: F.cam[5] }, k: 0 };
+  say('Lỗi ' + F.ma + '. ' + F.ten + '. ' + F.may + ' Người vận hành: ' + F.nguoi, true);
+}
+function faultClear() {
+  if (!fault) return; RM.giayDung += Math.max(60, (clock - fault.t0) * 20); // quy đổi: người xử lý ít nhất khoảng 1 phút
+  const k = fault.k; fault = null; $('flt').hidden = true;
+  SC.ropeCut = 0; SC.netSlack = 1; if (k === 'ket') { web.ok = false; netLow = 0; }
+  for (const o of lines) o.rOut.ok = false;
+  playing = true; pauseVoice(false); flyTo(stage);
+  say('Đã xử lý xong. Bấm Chạy: máy chạy tiếp đúng chỗ dở, số mắt và số chì giữ nguyên.', true);
+}
+const faultOn = () => !!(fault && fault.on);
 
 /* ---------- Mỗi khung hình ---------- */
 /* Đồng bộ lời và máy: khi đang đọc câu của một bước, máy dừng ở cuối bước đó chờ đọc xong (tối đa 12 giây).
@@ -1263,7 +1329,7 @@ function update(dt) {
   clock += dt;
   const sp = playing ? dt * speed : 0; pdtG = playing ? Math.min(dt * Math.max(speed, 0.25), 1 / 30) : 0;
   if (playing) {
-    stepMachine(sp); t += sp; if (!ff) holdMachine();
+    if (!faultOn()) { stepMachine(sp); t += sp; } if (!ff) holdMachine();
     if (t >= ST[stage].dur) {
       if ($('auto').checked && stage < ST.length - 1) { if (ff) t = ST[stage].dur; else if (!speaking() || t > ST[stage].dur + 25 / speed) goStage(stage + 1); }
       else { t = ST[stage].dur; playing = false; }
@@ -1277,7 +1343,7 @@ function update(dt) {
   webL.visible = stage !== S_NET && (stage > 0 || u > 0.3);
   if (webL.visible) updWeb(Math.max(pdtG, 1 / 120), S.f > 0.05 && S.f < 0.25 && !S.stopped && RUNNING() ? 1 : 0);
   // cảm biến kẹt: thân lưới trĩu xuống chạm tia quang dọc đáy máng → máy dừng ngay
-  if (webL.visible && netLow > 0 && playing && !ff && stage >= 1 && stage <= 3) { playing = false; jamN++; pauseVoice(true); say('Cảm biến báo lưới trĩu xuống đáy máng, có chỗ kẹt hoặc lưới quá chùng. Máy dừng. Gỡ lưới, căng lại, rồi bấm Chạy.', true); }
+  if (webL.visible && netLow > 0 && playing && !ff && stage >= 1 && stage <= S_RUN && !faultOn()) { jamN++; if (!fault) fault = { k: 'ket', on: false }; faultShow(); }
   heap.visible = stage >= 1 && stage <= S_CUT;
   if (stage === S_NET) updateCloth(u, Math.max(pdtG, 1 / 120)); else { eBars.count = 0; floatRope.visible = leadRope.visible = water.visible = eRoll.visible = false; for (let k = 0; k < NF; k++) { HM.makeScale(0, 0, 0); floatI.setMatrixAt(k, HM); leadI.setMatrixAt(k, HM); } floatI.instanceMatrix.needsUpdate = leadI.instanceMatrix.needsUpdate = true; }
   // camera bay, bóng đổ theo chỗ đang xem
@@ -1295,7 +1361,26 @@ function update(dt) {
   if (msg) { const key = stage + '|' + msg; if (!spoken.has(key) && !speaking()) { spoken.add(key); say(msg); const pe = phaseEnd(stage, f, u); if (pe && speed < 2) vHold = Object.assign({ st: stage, until: clock + 12 / speed }, pe); } }
   else if (!speaking()) vHold = null;
   updCtl(u);
-  $('info').textContent = stage >= 1 && stage <= S_CUT ? 'Đã luồn ' + S.meshes + ' mắt · ' + (S.A * 0.1).toFixed(2) + ' m dây · ' + S.leads + ' viên chì' : 'Giai đoạn ' + (stage + 1) + '/' + ST.length;
+  $('info').textContent = stage >= 1 && stage <= S_CUT ? 'Mô phỏng: ' + S.meshes + ' mắt · ' + (S.A * 0.1).toFixed(2) + ' m dây · ' + S.leads + ' viên chì' : 'Giai đoạn ' + (stage + 1) + '/' + ST.length;
+  updRM(S);
+}
+
+// bảng quy đổi máy thật: mỗi mắt mô phỏng ứng với một mắt thật, thời gian theo nhịp máy thật
+let rmKey = '';
+const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const vn = (x, d) => x.toFixed(d).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+function updRM(S) {
+  const show = stage >= 1 && stage <= S_CUT; $('rm').hidden = !show; if (!show) return;
+  const mat = stage === S_CUT && S.u > 0.5 ? RM.mat : Math.min(RM.mat, S.meshes), chi = stage === S_CUT && S.u > 0.5 ? RM.chi : Math.min(RM.chi, S.leads);
+  const chay = mat * RM.giayMat, con = (RM.mat - mat) * RM.giayMat;
+  const k = [mat, chi, RM.dung, faultOn()].join('|'); if (k === rmKey) return; rmKey = k;
+  $('rmMe').textContent = Math.min(45, Math.floor(mat / RM.me) + 1) + '/45';
+  $('rmMat').textContent = vn(mat, 0) + ' / ' + vn(RM.mat, 0);
+  $('rmM').textContent = vn(mat * RM.mmMat / 1000, 1) + ' / 51,0 m';
+  $('rmChi').textContent = chi + ' / ' + RM.chi + ' (' + vn(chi * 100 / 65, 0) + ' g)';
+  $('rmT').textContent = mmss(chay) + ' · còn ' + mmss(con) + (RM.dung ? ' · dừng ' + RM.dung + ' lần' : '');
+  $('rmBar').style.width = (mat / RM.mat * 100).toFixed(1) + '%';
+  $('rm').classList.toggle('err', faultOn());
 }
 
 /* ---------- Camera: xoay, dời, phóng to; bấm chọn chi tiết ---------- */
@@ -1359,6 +1444,8 @@ $('sv').addEventListener('input', e => { sfxVol = +e.target.value; if (sfx) sfx.
 $('vr').addEventListener('change', e => { rate = +e.target.value; applyVoice(); updCtl(); });
 $('auto').addEventListener('change', () => updCtl());
 $('cam').addEventListener('click', () => { flyTo(stage); });
+for (const b of document.querySelectorAll('[data-flt]')) b.addEventListener('click', () => { faultStart(b.dataset.flt); $('setp').hidden = true; $('set').setAttribute('aria-expanded', 'false'); });
+$('fltR').addEventListener('click', faultClear);
 $('set').addEventListener('click', () => { const p = $('setp'); p.hidden = !p.hidden; $('set').setAttribute('aria-expanded', String(!p.hidden)); });
 // thanh tiến độ: bấm hoặc kéo để tua trong giai đoạn đang xem
 let ff = false;
@@ -1404,9 +1491,11 @@ function goStage(i, quiet) {
   stage = i; t = 0;
   if (i === 0) mt = 0; else if (i <= 3) mt = Math.max(mt, 3 * TCY); else if (i === S_ERR) mt = Math.ceil(mt / TCY) * TCY;
   errStop = null; cutStop = null;
+  if (fault) { fault = null; $('flt').hidden = true; SC.ropeCut = 0; SC.netSlack = 1; web.ok = false; }
   if (i === S_NET) cloth.ok = false;
   for (const o of lines) { o.rA.ok = o.rB.ok = o.rOut.ok = false; }
   spoken.clear(); if (!quiet) { flyTo(i); showPart(null); }
+  if (!quiet && !ff) { const fd = $('fade'); fd.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => fd.classList.remove('on'))); }
   $('st').textContent = (i + 1) + '. ' + ST[i].n; $('sd').textContent = ST[i].d; $('stages').value = String(i);
   subHold = 0; vHold = null; gateT = { st: -1, e: -1, until: 0 }; if (!quiet) say(ST[i].n + '. ' + ST[i].d, true);
   try { history.replaceState(null, '', '#gd-' + (i + 1)); } catch (e) { }
@@ -1444,6 +1533,7 @@ window.__sim = {
   pick: pickAt, parts: () => Object.keys(INFO).length, said: () => saidLog.slice(), voice: () => ({ voiceOn, unlocked, vi: !!viVoice, engine, online, auBusy, q: auQ.length, src: AU.src, gen: vgen, hold: vHold, speaking: speaking(), paused: vPaused }), chunks, sfxOffline, sfx: () => sfx ? { on: sfxOn, vol: sfxVol, state: sfx.ctx.state, n: sfx.log.length } : null,
   ctl: () => ({ speed, voiceRate: voiceRate(), voiceVol, auVol: AU.volume, auRate: AU.playbackRate, sfxVol, sfxGain: sfx && sfx.master ? sfx.master.gain.value : null, rate, auto: $('auto').checked, prog: $('progf').style.width, progt: $('progt').textContent, spdv: $('spd').value, vvv: $('vvv').textContent, svv: $('svv').textContent, vrv: $('vrv').textContent, play: $('play').textContent, setOpen: !$('setp').hidden, fly: !!fly }),
   dbg: () => ({ scene, INFO, web, lines, CNC, CNR, T, CH, setSpeedRaw: v => { speed = v; } }),
+  fault: k => k ? faultStart(k) : faultClear(), faultInfo: () => ({ fault: fault && { ...fault }, card: !$('flt').hidden, title: $('fltT').textContent, rm: { me: $('rmMe').textContent, mat: $('rmMat').textContent, m: $('rmM').textContent, chi: $('rmChi').textContent, t: $('rmT').textContent, hidden: $('rm').hidden }, red: TL[2].material.emissiveIntensity, green: TL[0].material.emissiveIntensity }),
   seek: seekTo, setSC: o => { Object.assign(SC, o); web.ok = false; }, SC: () => ({ ...SC }),
   stats: () => { render(); const i = renderer.info; return { calls: i.render.calls, tris: i.render.triangles, geos: i.memory.geometries, tex: i.memory.textures, meshes: (() => { let n = 0; scene.traverse(o => { if (o.isMesh && o.visible) n++; }); return n; })() }; },
   cam: () => ({ ...O }), center: (x, y, z) => { const v = V(x, y, z).project(cam); const r = cvs.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }
