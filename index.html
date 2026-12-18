@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mô phỏng 3D máy luồn giềng, kẹp chì</title>
 <style>
@@ -19,6 +20,8 @@ body{display:flex;flex-direction:column;height:100dvh}
 .lab{position:absolute;left:0;top:0;padding:2px 7px;border-radius:6px;background:#0b2a4ad9;color:#fff;font-size:12px;white-space:nowrap;pointer-events:none;transform:translate(-50%,-130%);border:1px solid #ffffff40}
 #sub{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(860px,calc(100% - 20px));padding:7px 12px;border-radius:10px;background:#000000b0;color:#fff;font-size:clamp(14px,1.9vw,17px);line-height:1.4;text-align:center;pointer-events:none}
 #sub:empty{display:none}
+#vstart{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;font-size:clamp(18px,3vw,24px);font-weight:700;padding:16px 26px;border-radius:16px;background:var(--acc);border:2px solid #fff;color:#fff;box-shadow:0 8px 30px #000a;cursor:pointer;min-height:auto}
+#vstart small{display:block;font-weight:400;font-size:.6em;opacity:.9;margin-top:4px}
 #part{position:absolute;right:10px;top:50px;width:min(330px,calc(100% - 20px));background:#0b1626ee;border:1px solid #ffc40080;border-radius:12px;padding:9px 12px;box-shadow:0 6px 20px #0008}
 #part[hidden]{display:none}#part b{display:block;color:#ffd24a;font-size:16px}#part p{margin:4px 0 8px;font-size:14px}
 #knot{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + 4.6em);width:min(860px,calc(100% - 20px));display:none;gap:6px;align-items:center}
@@ -35,7 +38,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .sm{display:inline-flex;gap:4px;align-items:center;font-size:13px;color:#9fb6d3;flex:none}
 input[type=range]{width:80px;accent-color:var(--acc)}
 #knot button{min-height:30px;font-size:12px;padding:0 8px}
-@media(max-width:700px){.sm,.lb{display:none}button.big{min-width:64px}select{max-width:40vw}button,select{padding:0 8px}.pb span{display:none}.pb{text-align:center}#tip{display:none}#hud{right:10px}#info{top:auto;bottom:calc(10px + 5.2em);right:10px}.sm b{display:none}}
+@media(max-width:700px){.sm,.lb{display:none}button.big{min-width:64px}select{max-width:27vw}button,select{padding:0 8px}.pb span{display:none}.pb{text-align:center}#tip{display:none}#hud{right:10px}#info{top:auto;bottom:calc(10px + 5.2em);right:10px}.sm b{display:none}}
 </style>
 </head>
 <body>
@@ -45,6 +48,7 @@ input[type=range]{width:80px;accent-color:var(--acc)}
 <div id="tip">Bấm vào chi tiết máy để nghe tên và chức năng · Kéo để xoay · Lăn hoặc chụm hai ngón để phóng to</div>
 <div id="part" hidden><b id="pn"></b><p id="pf"></p><button id="pc">Đóng</button></div>
 <div id="sub"></div>
+<button id="vstart" aria-label="Bật giọng đọc">🔊 Bật giọng đọc<small>Bấm một lần để nghe thuyết minh tiếng Việt</small></button>
 </div>
 <div id="ctl">
 <button id="ps" aria-label="Giai đoạn trước">⏮</button>
@@ -53,10 +57,11 @@ input[type=range]{width:80px;accent-color:var(--acc)}
 <button id="play" class="big">⏸ Dừng</button>
 <label class="sm"><b>Tốc độ</b><input id="spd" type="range" min="0.25" max="4" step="0.25" value="1" aria-label="Tốc độ mô phỏng"><span id="spdv">1×</span></label>
 <button id="vo" aria-label="Bật tắt giọng đọc">🔊 Giọng</button>
+<button id="sfx" aria-label="Bật tắt tiếng máy">⚙️ Tiếng máy</button>
+<label class="sm"><b>Âm lượng</b><input id="sv" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Âm lượng tiếng máy"></label>
 <label class="sm"><b>Đọc</b><select id="vr" aria-label="Tốc độ đọc"><option value="0.8">chậm</option><option value="1" selected>vừa</option><option value="1.25">nhanh</option></select></label>
 <p id="sd" hidden></p><input id="auto" type="checkbox" checked hidden><input id="stop" type="checkbox" hidden>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 {
@@ -495,26 +500,189 @@ const advAt = m => { const { c, f } = cyc_(m); return BATCH * (c + seg(f, 0.05, 
 const stackX = m => XK - 0.15 - m * 0.035;
 const RUNNING = () => stage >= 1 && stage <= S_CUT;
 
-/* ---------- Giọng đọc tiếng Việt + phụ đề ---------- */
+/* ---------- Giọng đọc tiếng Việt + phụ đề ----------
+   Thứ tự ưu tiên: (1) giọng tiếng Việt có sẵn trong trình duyệt (Edge, điện thoại Android);
+   (2) giọng tiếng Việt trực tuyến (tệp âm thanh tải theo từng câu, cần mạng);
+   (3) chỉ phụ đề, kèm hướng dẫn khắc phục. Trình duyệt chỉ cho phát tiếng sau một cú bấm của người xem. */
 const SS = window.speechSynthesis || null;
-let voiceOn = true, unlocked = false, viVoice = null, rate = 1, subHold = 0;
+let voiceOn = true, unlocked = false, viVoice = null, rate = 1, subHold = 0, online = true, engine = 'none';
 const spoken = new Set(), saidLog = [];
-function pickVoice() { if (!SS) return; const vs = SS.getVoices() || []; viVoice = vs.find(v => /^vi/i.test(v.lang)) || null; }
-pickVoice(); if (SS) SS.onvoiceschanged = pickVoice;
+const AU = new Audio(); AU.preload = 'auto';
+let auQ = [], auBusy = false, auText = '';
+const TTS_URL = q => 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=' + encodeURIComponent(q);
+function pickVoice() { if (!SS) return; const vs = SS.getVoices() || []; viVoice = vs.find(v => /^vi/i.test(v.lang)) || null; setEngine(); }
+function setEngine() { engine = viVoice ? 'may' : online ? 'mang' : 'none'; }
+pickVoice(); if (SS) SS.addEventListener ? SS.addEventListener('voiceschanged', pickVoice) : (SS.onvoiceschanged = pickVoice);
 function setSub(s) { $('sub').textContent = s; }
+// Cắt câu dài thành đoạn ngắn (dịch vụ trực tuyến nhận tối đa khoảng 200 ký tự mỗi lần)
+function chunks(t) {
+  const out = []; let cur = '';
+  for (const w of t.split(/(?<=[.;:,!?])\s+|\s+(?=\()/)) {
+    if ((cur + ' ' + w).trim().length <= 180) { cur = (cur + ' ' + w).trim(); continue; }
+    if (cur) out.push(cur);
+    if (w.length <= 180) { cur = w; continue; }
+    let r = ''; for (const x of w.split(' ')) { if ((r + ' ' + x).trim().length > 180) { out.push(r); r = x; } else r = (r + ' ' + x).trim(); } cur = r;
+  }
+  if (cur) out.push(cur); return out;
+}
+function auNext() {
+  if (!auQ.length) { auBusy = false; return; }
+  auBusy = true; const q = auQ.shift();
+  AU.src = TTS_URL(q); AU.playbackRate = rate;
+  const p = AU.play(); if (p && p.catch) p.catch(auFail);
+}
+function auFail() {
+  if (!auBusy && !auQ.length) return;
+  auQ = []; auBusy = false; online = false; setEngine();
+  setSub(auText + '  (Không tải được giọng đọc trực tuyến: kiểm tra mạng, hoặc mở trang bằng Microsoft Edge.)'); subHold = clock + 8;
+}
+AU.addEventListener('ended', auNext);
+AU.addEventListener('error', auFail);
+function stopVoice() { if (SS) SS.cancel(); auQ = []; auBusy = false; try { AU.pause(); } catch (e) {} }
 function say(text, interrupt) {
   saidLog.push(text); if (saidLog.length > 60) saidLog.shift();
-  const canSpeak = SS && voiceOn && unlocked && viVoice;
-  if (!canSpeak) { if (interrupt || clock > subHold) { setSub(text); subHold = clock + 5; } return; }
-  if (interrupt) SS.cancel();
-  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN'; u.voice = viVoice; u.rate = rate; u.onstart = () => setSub(text); SS.speak(u); } catch (e) { setSub(text); }
+  if (!(voiceOn && unlocked) || engine === 'none') { if (interrupt || clock > subHold) { setSub(text); subHold = clock + 5; } return; }
+  if (interrupt) stopVoice();
+  setSub(text); subHold = clock + 5;
+  if (engine === 'may') {
+    try { const u = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN'; u.voice = viVoice; u.rate = rate; u.onstart = () => setSub(text); SS.speak(u); } catch (e) { setSub(text); }
+  } else { auText = text; auQ.push(...chunks(text)); if (!auBusy) auNext(); }
 }
-const speaking = () => !!(SS && voiceOn && unlocked && viVoice && (SS.speaking || SS.pending));
-function unlock() { if (unlocked) return; unlocked = true; pickVoice(); if (voiceOn) { if (!viVoice) setSub('Máy này chưa có giọng đọc tiếng Việt, chỉ hiện phụ đề. Trên Windows: Cài đặt > Thời gian và ngôn ngữ > Giọng nói > thêm tiếng Việt.'); else say(ST[stage].n + '. ' + ST[stage].d, true); } }
+const speaking = () => !!(voiceOn && unlocked && ((engine === 'may' && SS && (SS.speaking || SS.pending)) || (engine === 'mang' && (auBusy || auQ.length))));
+function unlock() {
+  if (unlocked) return; unlocked = true; pickVoice(); $('vstart').hidden = true; startSfx();
+  if (engine === 'mang') { try { AU.muted = false; } catch (e) {} }
+  if (voiceOn) say(ST[stage].n + '. ' + ST[stage].d, true);
+}
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, unlock, { capture: true });
 function updVoiceBtn() { $('vo').innerHTML = (voiceOn ? '🔊' : '🔇') + '<span class="lb"> Giọng</span>'; $('vo').classList.toggle('off', !voiceOn); }
-$('vo').addEventListener('click', () => { voiceOn = !voiceOn; if (!voiceOn && SS) SS.cancel(); updVoiceBtn(); if (voiceOn && unlocked) say(ST[stage].n + '. ' + ST[stage].d, true); });
-$('vr').addEventListener('change', e => { rate = +e.target.value; });
+$('vo').addEventListener('click', () => { voiceOn = !voiceOn; if (!voiceOn) stopVoice(); updVoiceBtn(); if (voiceOn && unlocked) say(ST[stage].n + '. ' + ST[stage].d, true); });
+$('vstart').addEventListener('click', e => { e.stopPropagation(); });
+/* ---------- Tiếng máy (tổng hợp bằng Web Audio, không cần tệp ngoài) ----------
+   Mỗi khung hình gửi trạng thái máy vào bộ âm thanh. Lớp liên tục: động cơ ù, nồi rung, tời kéo dây,
+   lô kéo ra, dao nhiệt, cuộn lưới lăn, nước. Sự kiện: bánh kim gắp từng mắt, tấm gạt, chì rơi, hàm kẹp "cạch", còi báo lỗi.
+   Chỉ tạo bối cảnh âm thanh sau cú bấm đầu tiên của người xem. */
+function makeSfx(ctx) {
+  const master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(master);
+  const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); { const d = nb.getChannelData(0); let s = 12345; for (let i = 0; i < d.length; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; d[i] = s / 0x3fffffff - 1; } }
+  const noise = () => { const n = ctx.createBufferSource(); n.buffer = nb; n.loop = true; return n; };
+  const layer = (build) => { const g = ctx.createGain(); g.gain.value = 0; g.connect(comp); build(g); return g; };
+  const started = [];
+  const osc = (type, f, dst, gain = 1) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; const g = ctx.createGain(); g.gain.value = gain; o.connect(g); g.connect(dst); started.push(o); return o; };
+  const filt = (type, f, q, dst) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(dst); return b; };
+  const nsrc = (dst) => { const n = noise(); n.connect(dst); started.push(n); return n; };
+  // động cơ: tần số cơ bản 50 Hz và hài, lọc thấp
+  let motorO = [];
+  const motor = layer(g => { const lp = filt('lowpass', 420, 0.7, g); motorO = [osc('sawtooth', 50, lp, 0.5), osc('square', 100, lp, 0.18), osc('sine', 150, lp, 0.25)]; nsrc(filt('bandpass', 300, 2, lp)).playbackRate.value = 1; });
+  // nồi rung điện từ: rè 100 Hz
+  const bowlL = layer(g => { const bp = filt('bandpass', 200, 3, g); osc('square', 100, bp, 0.6); });
+  // tời kéo dây: lô cao su quay + dây sột soạt
+  let driveO;
+  const drive = layer(g => { const bp = filt('bandpass', 1300, 1.2, g); nsrc(bp); const lp = filt('lowpass', 900, 1, g); driveO = osc('sawtooth', 180, lp, 0.35); });
+  // lô kéo ra: rì rì trầm
+  const outL = layer(g => { nsrc(filt('bandpass', 240, 1.5, g)); osc('triangle', 75, g, 0.3); });
+  // dao nhiệt: xèo xèo
+  const knifeL = layer(g => { nsrc(filt('highpass', 3500, 0.7, g)); });
+  // cuộn lưới lăn vào giá
+  const rollL = layer(g => { nsrc(filt('lowpass', 160, 1, g)); });
+  // nước
+  let waterF;
+  const waterL = layer(g => { waterF = filt('lowpass', 600, 0.8, g); nsrc(waterF); });
+  for (const o of started) o.start();
+  // âm thanh ngắn
+  function burst(when, { f = 2000, q = 4, type = 'bandpass', dur = 0.05, gain = 0.5, tone = 0, tdur = 0.06, tgain = 0.3, ttype = 'square', glide = 0 }) {
+    if (gain > 0) { const n = noise(); const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const g = ctx.createGain(); g.gain.setValueAtTime(gain, when); g.gain.exponentialRampToValueAtTime(0.001, when + dur); n.connect(b); b.connect(g); g.connect(comp); n.start(when, Math.random()); n.stop(when + dur + 0.02); }
+    if (tone) { const o = ctx.createOscillator(); o.type = ttype; o.frequency.setValueAtTime(tone, when); if (glide) o.frequency.exponentialRampToValueAtTime(tone * glide, when + tdur); const g = ctx.createGain(); g.gain.setValueAtTime(tgain, when); g.gain.exponentialRampToValueAtTime(0.001, when + tdur); o.connect(g); g.connect(comp); o.start(when); o.stop(when + tdur + 0.02); }
+  }
+  const EV = {
+    tick: w => burst(w, { f: 3200, q: 6, dur: 0.025, gain: 0.35, tone: 1400, tdur: 0.02, tgain: 0.08 }),            // bánh kim gắp một mắt
+    strip: w => { burst(w, { f: 5000, type: 'highpass', q: 0.5, dur: 0.18, gain: 0.25 }); burst(w + 0.09, { f: 400, q: 2, dur: 0.07, gain: 0.6, tone: 120, tdur: 0.08, tgain: 0.3, ttype: 'sine' }); }, // khí xì + gạt
+    lead: w => burst(w, { f: 4200, q: 12, dur: 0.05, gain: 0.25, tone: 2600, tdur: 0.09, tgain: 0.12, ttype: 'triangle', glide: 0.9 }), // chì rơi "tinh"
+    crimp: w => { burst(w - 0.05, { f: 6000, type: 'highpass', q: 0.5, dur: 0.07, gain: 0.18 }); burst(w, { f: 1800, q: 1.5, dur: 0.06, gain: 1, tone: 220, tdur: 0.05, tgain: 0.5, ttype: 'square' }); }, // "cạch"
+    release: w => burst(w, { f: 5500, type: 'highpass', q: 0.5, dur: 0.22, gain: 0.2 }),                               // nhả khí
+    alarm: w => burst(w, { gain: 0, tone: 880, tdur: 0.18, tgain: 0.22, ttype: 'square' }),                               // còi báo
+    knife: w => burst(w, { f: 900, q: 2, dur: 0.08, gain: 0.7, tone: 160, tdur: 0.1, tgain: 0.3, ttype: 'sine' }),         // dao hạ chạm dây
+    splash: w => burst(w, { f: 700, type: 'lowpass', q: 0.5, dur: 0.6, gain: 0.5 }),
+  };
+  const log = [];
+  let on = true, vol = 0.6;
+  const set = (g, v, w) => g.gain.setTargetAtTime(v, w, 0.04);
+  return {
+    log, ctx,
+    setOn(v) { on = v; master.gain.setTargetAtTime(on ? vol : 0, ctx.currentTime, 0.05); },
+    setVol(v) { vol = v; if (on) master.gain.setTargetAtTime(vol, ctx.currentTime, 0.05); },
+    start(w) { master.gain.setTargetAtTime(on ? vol : 0, w, 0.05); },
+    // st: trạng thái máy khung hình này; ev: danh sách sự kiện; w: thời điểm âm thanh
+    frame(st, ev, w) {
+      const run = st.run ? 1 : 0, sp = Math.min(2, Math.max(0.5, st.speed));
+      set(motor, run * 0.32, w); for (let i = 0; i < motorO.length; i++) motorO[i].frequency.setTargetAtTime([50, 100, 150][i] * (0.9 + 0.1 * sp), w, 0.1);
+      set(bowlL, run && st.bowl ? 0.07 : 0, w);
+      set(drive, st.pull ? 0.28 : 0, w); driveO.frequency.setTargetAtTime(st.pull < 0 ? 200 : 150, w, 0.05);
+      set(outL, st.adv ? 0.22 : 0, w);
+      set(knifeL, st.hot ? 0.16 : 0, w);
+      set(rollL, st.roll ? 0.4 : 0, w);
+      set(waterL, st.water ? 0.18 + 0.08 * Math.sin(w * 1.3) : 0, w); waterF.frequency.setTargetAtTime(500 + 250 * Math.sin(w * 0.7), w, 0.2);
+      for (const [name, dt] of ev) { if (EV[name]) { EV[name](w + dt); if (log.length < 400) log.push(name); } }
+    },
+  };
+}
+// Sự kiện trong một chu kỳ máy (phần chu kỳ f): bánh kim gắp 12 mắt, gạt, chì rơi, kẹp, nhả
+const CYC_EV = [];
+for (let m = 0; m < NB; m++) CYC_EV.push([0.02 + m * (0.5 / NB) + 0.01, 'tick']);
+CYC_EV.push([0.72, 'strip'], [0.29, 'lead'], [0.355, 'crimp'], [0.43, 'release']);
+let sfx = null, sfxOn = true, sfxVol = 0.6, prevMt = 0, prevKd = 0, prevAl = 0, prevStage = -1;
+// Tính danh sách sự kiện giữa hai thời điểm máy (an toàn khi tua nhanh: tối đa 24 sự kiện mỗi khung)
+function sfxEvents(m0, m1, S, kd, sp) {
+  const ev = []; if (m1 <= m0) return ev;
+  const span = m1 - m0;
+  for (let c = Math.floor(m0 / TCY); c * TCY <= m1 && ev.length < 24; c++) for (const [p, n] of CYC_EV) {
+    const tm = (c + p) * TCY; if (tm > m0 && tm <= m1) { if (n === 'lead' && !(S.fill > 0.02)) continue; ev.push([n, Math.max(0, (tm - m0) / span) * (1 / 60)]); }
+  }
+  return ev;
+}
+function sfxFrame(S, dt) {
+  if (!sfx) return;
+  const u = cl(t / ST[stage].dur, 0, 1), run = playing && RUNNING() && !S.stopped;
+  const kd = stage === S_CUT ? seg(u, 0.45, 0.55) * (1 - seg(u, 0.65, 0.75)) : 0;
+  const ev = playing ? sfxEvents(prevMt, mt, S, kd, speed) : [];
+  if (stage !== prevStage) { ev.length = 0; prevStage = stage; if (stage === S_NET) ev.push(['splash', 0.3]); }
+  if (kd > 0.85 && prevKd <= 0.85) ev.push(['knife', 0]);
+  const al = stage === S_ERR && S.stopped ? Math.floor(clock * 2) : -1; if (al >= 0 && al !== prevAl && playing) ev.push(['alarm', 0]); prevAl = al;
+  prevMt = mt; prevKd = kd;
+  const f = S.f;
+  sfx.frame({ run, speed, bowl: S.fill > 0.02 && stage >= 1, pull: run ? ((f > 0.55 && f < 0.7) ? -1 : (f > 0.8 && f < 0.95) ? 1 : 0) : 0,
+    adv: run && f > 0.05 && f < 0.25, hot: playing && kd > 0.9, roll: playing && stage === 0 && u > 0.02 && u < 0.3, water: stage === S_NET && playing }, ev, sfx.ctx.currentTime + 0.02);
+}
+function startSfx() {
+  if (sfx) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  try { const ctx = new AC(); sfx = makeSfx(ctx); sfx.setVol(sfxVol); sfx.setOn(sfxOn); prevMt = mt; if (ctx.resume) ctx.resume(); } catch (e) { sfx = null; }
+}
+function updSfxBtn() { $('sfx').innerHTML = (sfxOn ? '⚙️' : '🚫') + '<span class="lb"> Tiếng máy</span>'; $('sfx').classList.toggle('off', !sfxOn); }
+$('sfx').addEventListener('click', () => { sfxOn = !sfxOn; if (sfx) sfx.setOn(sfxOn); updSfxBtn(); });
+$('sv').addEventListener('input', e => { sfxVol = +e.target.value; if (sfx) sfx.setVol(sfxVol); });
+updSfxBtn();
+// Kiểm tra không phát ra loa: dựng lại âm thanh của một giai đoạn trong bối cảnh offline rồi đo
+async function sfxOffline(st, secs) {
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; const rate = 22050;
+  const ctx = new OC(1, Math.ceil(rate * secs), rate); const fx = makeSfx(ctx); fx.start(0);
+  const save = { stage, t, mt, playing, speed }; const savedSfx = sfx; sfx = null;
+  goStage(st); playing = true; speed = 1; prevMt = mt; prevStage = stage;
+  const fr = 30; for (let i = 0; i < secs * fr; i++) {
+    update(1 / fr); const S = lastS; const w = i / fr;
+    const u = cl(t / ST[stage].dur, 0, 1), run = RUNNING() && !S.stopped, f = S.f, kd = stage === S_CUT ? seg(u, 0.45, 0.55) * (1 - seg(u, 0.65, 0.75)) : 0;
+    const ev = sfxEvents(prevMt, mt, S, kd, 1); if (kd > 0.85 && prevKd <= 0.85) ev.push(['knife', 0]); prevMt = mt; prevKd = kd;
+    const al = stage === S_ERR && S.stopped ? Math.floor(clock * 2) : -1; if (al >= 0 && al !== prevAl) ev.push(['alarm', 0]); prevAl = al;
+    fx.frame({ run, speed: 1, bowl: S.fill > 0.02 && stage >= 1, pull: run ? ((f > 0.55 && f < 0.7) ? -1 : (f > 0.8 && f < 0.95) ? 1 : 0) : 0, adv: run && f > 0.05 && f < 0.25, hot: kd > 0.9, roll: stage === 0 && u > 0.02 && u < 0.3, water: stage === S_NET }, ev, w);
+  }
+  const buf = await ctx.startRendering(); const d = buf.getChannelData(0);
+  let peak = 0, sum = 0, bad = 0; for (let i = 0; i < d.length; i++) { const v = d[i]; if (!Number.isFinite(v)) bad++; else { peak = Math.max(peak, Math.abs(v)); sum += v * v; } }
+  const counts = {}; for (const n of fx.log) counts[n] = (counts[n] || 0) + 1;
+  sfx = savedSfx; goStage(save.stage); Object.assign(window, {}); t = save.t; mt = save.mt; playing = save.playing; speed = save.speed; prevMt = mt;
+  return { stage: st, secs, peak: +peak.toFixed(3), rms: +Math.sqrt(sum / d.length).toFixed(4), nonFinite: bad, events: counts };
+}
+let lastS = null;
+$('vr').addEventListener('change', e => { rate = +e.target.value; AU.playbackRate = rate; });
 updVoiceBtn();
 
 /* ---------- Máy chạy theo chu kỳ: gom mẻ, kéo dây, gạt mẻ, đẩy dây về; kéo ra; kẹp chì ---------- */
@@ -612,6 +780,7 @@ function update(dt) {
   // giai đoạn nạp: cuộn lưới lăn vào giá
   netRoll.position.x = stage === 0 ? lerp(XR - 9, XR, seg(u, 0, 0.3)) : XR;
   const S = drawMachine(dt);
+  lastS = S; sfxFrame(S, dt);
   webL.visible = stage !== S_NET && (stage > 0 || u > 0.3);
   if (webL.visible) updWeb(Math.max(pdtG, 1 / 120), S.f > 0.05 && S.f < 0.25 && !S.stopped && RUNNING() ? 1 : 0);
   heap.visible = stage >= 1 && stage <= S_CUT;
@@ -719,11 +888,10 @@ window.__sim = {
   adv(sec) { const n = Math.ceil(sec * 30); for (let i = 0; i < n; i++) update(1 / 30); render(); },
   info: () => ({ stage, t, mt, playing, ph: $('ph').textContent, sub: $('sub').textContent, info: $('info').textContent, rings: lines.map(o => o.rings.count), leads: leadsI.count, labels: labels.filter(l => l.el.style.display === 'block').map(l => l.el.textContent) }),
   finite() { const bad = []; const chk = (n, a) => { for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i]) || Math.abs(a[i]) > 500) { bad.push(n); return; } }; chk('web', web.p); chk('cloth', cloth.p); lines.forEach((o, i) => { chk('rA' + i, o.rA.p); chk('rB' + i, o.rB.p); chk('rOut' + i, o.rOut.p); }); return bad; },
-  pick: pickAt, parts: () => Object.keys(INFO).length, said: () => saidLog.slice(), voice: () => ({ voiceOn, unlocked, vi: !!viVoice }),
+  pick: pickAt, parts: () => Object.keys(INFO).length, said: () => saidLog.slice(), voice: () => ({ voiceOn, unlocked, vi: !!viVoice, engine, online, auBusy, q: auQ.length, src: AU.src }), chunks, sfxOffline, sfx: () => sfx ? { on: sfxOn, vol: sfxVol, state: sfx.ctx.state, n: sfx.log.length } : null,
   cam: () => ({ ...O }), center: (x, y, z) => { const v = V(x, y, z).project(cam); const r = cvs.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }
 };
 }
-
 </script>
 </body>
 </html>
